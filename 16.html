@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MC Junk Casino | Compact Mobile</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at top, #181c2e 0%, #090a10 100%); color: #fff; margin: 0; padding: 10px; text-align: center; min-height: 100vh; }
+        .container { max-width: 960px; margin: 0 auto; }
+        .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: rgba(24, 28, 46, 0.95); padding: 10px 14px; border-radius: 12px; gap: 8px; border: 1px solid #2c3352; }
+        .brand { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+        .badge { background: linear-gradient(135deg, #2ed573, #1e90ff); color: #090a10; font-size: 10px; padding: 2px 6px; border-radius: 5px; font-weight: 900; }
+        .wallet-box { background: #101320; border: 1px solid #2ed573; padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; gap: 6px; }
+        .wallet-amount { font-size: 15px; font-weight: 900; color: #2ed573; }
+        .nav-tabs { display: flex; gap: 4px; background: #101320; padding: 4px; border-radius: 9px; border: 1px solid #242a45; }
+        .tab-btn { background: transparent; color: #8c96b5; border: none; padding: 7px 12px; font-size: 12px; font-weight: 800; border-radius: 7px; cursor: pointer; transition: 0.2s; }
+        .tab-btn.active { background: #2ed573; color: #090a10; }
+        .live-dot { display: inline-block; width: 7px; height: 7px; background: #ff4757; border-radius: 50%; margin-right: 4px; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .history-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; background: #111422; padding: 6px 12px; border-radius: 8px; margin-top: 8px; border: 1px solid #222740; font-size: 11px; min-height: 34px; }
+        .hist-pill { padding: 3px 8px; border-radius: 14px; font-weight: 700; white-space: nowrap; font-size: 11px; }
+        .hist-win { background: rgba(46, 213, 115, 0.15); color: #2ed573; border: 1px solid rgba(46, 213, 115, 0.4); }
+        .hist-loss { background: rgba(255, 71, 87, 0.15); color: #ff4757; border: 1px solid rgba(255, 71, 87, 0.4); }
+        .mode-view { display: none; }
+        .mode-view.active { display: block; }
+        .arena { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; margin: 12px 0; padding: 14px 12px; background: rgba(22, 26, 43, 0.65); border-radius: 16px; border: 1px solid #282f4d; }
+        .box { background: #141726; border: 1px solid #2a3150; border-radius: 12px; width: 230px; padding: 12px; }
+        .box-label { font-size: 10px; letter-spacing: 1px; color: #8c96b5; font-weight: 700; margin-bottom: 4px; }
+        .money-input { width: 100%; background: #0d101b; border: 1px solid #353e63; color: #2ed573; font-size: 15px; font-weight: 800; padding: 6px 8px; border-radius: 7px; text-align: center; margin-top: 6px; }
+        .quick-row { display: flex; justify-content: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+        .wheel-wrapper { position: relative; width: 180px; height: 180px; display: flex; justify-content: center; align-items: center; }
+        .wheel { width: 100%; height: 100%; border-radius: 50%; background: #1e2235; border: 8px solid #121524; }
+        .wheel-center { position: absolute; width: 88px; height: 88px; border-radius: 50%; background: #121524; border: 2px solid #2c3454; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .pointer { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 24px; color: #ff4757; z-index: 10; }
+        .chance-text { font-size: 20px; font-weight: 900; }
+
+        .crash-screen { position: relative; width: 390px; max-width: 100%; height: 200px; background: radial-gradient(circle at bottom left, #151b33 0%, #070912 100%); border-radius: 14px; border: 1px solid #2a3150; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .crash-stars { 
+            position: absolute; inset: 0; opacity: 0.9; z-index: 1;
+            background-image: 
+                radial-gradient(2.5px 2.5px at 20px 30px, #ffffff, transparent),
+                radial-gradient(2px 2px at 90px 70px, #a4b0be, transparent),
+                radial-gradient(2.5px 2.5px at 160px 20px, #ffffff, transparent),
+                radial-gradient(1.5px 1.5px at 230px 110px, #70a1ff, transparent),
+                radial-gradient(2.5px 2.5px at 300px 50px, #ffffff, transparent),
+                radial-gradient(2px 2px at 50px 140px, #ffffff, transparent),
+                radial-gradient(2.5px 2.5px at 340px 150px, #ffeaa7, transparent);
+            background-size: 360px 180px;
+        }
+        .crash-planet { position: absolute; top: -80px; right: -80px; font-size: 72px; z-index: 1; pointer-events: none; filter: drop-shadow(0 0 16px rgba(255,255,255,0.3)); }
+        .crash-rocket { font-size: 64px; position: absolute; bottom: 18px; left: 26px; transform: rotate(0deg); z-index: 2; opacity: 0.72; pointer-events: none; filter: drop-shadow(-6px 8px 12px rgba(255, 165, 2, 0.5)); user-select: none; }
+        .crash-mult { font-size: 42px; font-weight: 900; z-index: 4; text-shadow: 0 3px 14px rgba(0,0,0,0.95); }
+        .crash-history { display: flex; gap: 4px; margin-top: 6px; z-index: 4; flex-wrap: wrap; justify-content: center; }
+        .c-badge { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(13, 16, 27, 0.92); border: 1px solid #2c3454; }
+        .case-store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; width: 100%; max-height: 295px; overflow-y: auto; padding-right: 4px; }
+        .case-card { background: #141726; padding: 10px 6px; border-radius: 11px; cursor: pointer; border: 1px solid #2a3150; transition: 0.15s; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+        .case-card:hover { transform: translateY(-2px); background: #1e233a; border-color: #3d4875; }
+        .case-roulette-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .case-roulette-header { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 620px; background: #141726; padding: 8px 12px; border-radius: 10px; border: 1px solid #2a3150; }
+        .case-track-wrap { position: relative; width: 620px; max-width: 100%; height: 124px; background: #0d101b; border: 2px solid #2a3150; border-radius: 12px; overflow: hidden; margin: 0 auto; box-shadow: inset 0 0 25px rgba(0,0,0,0.8); }
+        .case-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #ff4757; z-index: 10; box-shadow: 0 0 10px #ff4757; }
+        .case-track { display: flex; align-items: center; height: 100%; gap: 10px; padding-left: 50%; will-change: transform; }
+        .case-slot { min-width: 110px; height: 100px; background: #1c2036; border-radius: 9px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 5px; border: 1px solid #2c3454; }
+        .case-pool-strip { display: flex; gap: 6px; overflow-x: auto; width: 100%; max-width: 620px; padding: 6px; background: #101320; border-radius: 10px; border: 1px solid #222842; }
+        .pool-mini { min-width: 72px; background: #191d30; padding: 5px 4px; border-radius: 7px; font-size: 9px; text-align: center; }
+
+        .dev-overlay { display: none; position: fixed; inset: 0; background: rgba(5, 7, 14, 0.85); z-index: 999; justify-content: center; align-items: center; padding: 14px; }
+        .dev-box { background: #111524; border: 2px solid #2ed573; border-radius: 16px; width: 100%; max-width: 340px; padding: 18px; box-shadow: 0 0 40px rgba(46, 213, 115, 0.25); }
+
+        .btn-main { background: linear-gradient(135deg, #2ed573 0%, #1eae58 100%); color: #090a10; border: none; padding: 12px 30px; font-size: 15px; font-weight: 900; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .btn-main:disabled { background: #2c324a; color: #636c8a; cursor: not-allowed; }
+        .btn-cashout { background: linear-gradient(135deg, #ffa502 0%, #ff7f50 100%); color: #090a10; }
+        .btn-sm { background: #2b3252; color: #e2e8f0; border: 1px solid #3d4770; padding: 6px 9px; font-size: 11px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-gold { background: #ffa502; border-color: #eccc68; color: #090a10; }
+        .btn-blue { background: #3742fa; border-color: #5352ed; color: #fff; }
+        .btn-lang { background: #1e243b; border-color: #4b5682; color: #fff; font-weight: 900; }
+        
+        .bottom-panel { background: #141726; padding: 12px; border-radius: 14px; border: 1px solid #262c47; margin-top: 10px; }
+        .sub-tabs { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; border-bottom: 1px solid #222842; padding-bottom: 8px; }
+        .sub-tab-group { display: flex; gap: 5px; background: #0d101b; padding: 4px; border-radius: 8px; }
+        .sub-tab { background: transparent; color: #8c96b5; border: none; padding: 6px 12px; font-size: 12px; font-weight: 800; border-radius: 6px; cursor: pointer; }
+        .sub-tab.active { background: #3742fa; color: #fff; }
+        .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+        .card { background: #1c2036; padding: 8px 4px; border-radius: 9px; cursor: pointer; border: 2px solid #282e4a; transition: 0.12s; user-select: none; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+        .card.selected { border-color: #2ed573 !important; background: #19332c; }
+        .won-badge { position: absolute; top: 3px; right: 4px; font-size: 10px; }
+        .sell-tag { background: rgba(255, 165, 2, 0.15); color: #ffa502; border: 1px solid rgba(255, 165, 2, 0.4); border-radius: 4px; padding: 3px 4px; font-size: 10px; font-weight: 800; margin-top: 4px; }
+        .r-common { border-bottom: 3px solid #95a5a6; }
+        .r-uncommon { border-bottom: 3px solid #2ed573; }
+        .r-rare { border-bottom: 3px solid #1e90ff; }
+        .r-epic { border-bottom: 3px solid #a55eea; }
+        .r-legendary { border-bottom: 3px solid #ffa502; }
+        .r-mythic { border-bottom: 3px solid #ff4757; }
+        @media (max-width: 650px) {
+            .topbar { flex-direction: column; align-items: stretch; }
+            .nav-tabs { width: 100%; }
+            .tab-btn { flex: 1; padding: 8px 4px; }
+            .box { width: 100%; }
+            .btn-main { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div class="brand" id="brand-trigger" onclick="handleSecretTap()">⚒️ <span id="lbl-brand">MC CASINO</span> <span class="badge">v9.3</span></div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tab-upgrader" onclick="switchMode('upgrader')">⚒️ <span id="lbl-tab-upg">Upgrader</span></button>
+            <button class="tab-btn" id="tab-crash" onclick="switchMode('crash')"><span class="live-dot"></span>🚀 <span id="lbl-tab-crash">Crash</span></button>
+            <button class="tab-btn" id="tab-cases" onclick="switchMode('cases')">🎁 <span id="lbl-tab-cases">Cases</span></button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
+            <div class="wallet-box">
+                <span id="lbl-bal" style="font-size:10px; color:#8c96b5; font-weight:700;">BAL:</span>
+                <span class="wallet-amount" id="balance-display">$250</span>
+            </div>
+            <button class="btn-sm" id="btn-reset" onclick="resetDemo()">Reset</button>
+            <button class="btn-sm btn-lang" id="btn-lang" onclick="toggleLang()">🌐 RU</button>
+        </div>
+    </div>
+
+    <div class="history-bar" id="history-bar"></div>
+
+    <div class="mode-view active" id="view-upgrader">
+        <div class="arena">
+            <div class="box">
+                <div class="box-label" id="lbl-total-stake">YOUR STAKE</div>
+                <div id="upg-total-stake" style="font-size: 22px; font-weight:900; color: #2ed573;">$0</div>
+                <div id="upg-stake-breakdown" style="color:#8c96b5; font-size: 10px;">$0 Items Only</div>
+                <button class="btn-sm" id="upg-cash-toggle" style="width:100%; margin-top:8px;" onclick="toggleUpgCash()">💵 Use Cash: OFF</button>
+                <div id="upg-cash-controls" style="display:none; margin-top:6px;">
+                    <input type="number" id="upg-cash-input" class="money-input" min="0" value="0" placeholder="Cash $" oninput="render()">
+                </div>
+            </div>
+            <div class="wheel-wrapper">
+                <div class="pointer">▼</div>
+                <div class="wheel" id="wheel"></div>
+                <div class="wheel-center">
+                    <div class="chance-text" id="chance-display">0%</div>
+                    <div id="lbl-win-chance" style="font-size:9px; color:#8c96b5;">WIN CHANCE</div>
+                </div>
+            </div>
+            <div class="box">
+                <div class="box-label" id="lbl-target-reward">TARGET REWARD</div>
+                <div id="target-icon" style="font-size: 28px;">🎯</div>
+                <div id="target-name" style="font-size: 14px; font-weight:bold;">Pick a Target</div>
+                <div id="target-value" style="color: #ffa502; font-weight: 800; font-size: 13px;">$0</div>
+                <div id="lbl-auto-odds" style="font-size:9px; color:#8c96b5; margin-top:6px; font-weight:700;">AUTO-PICK TARGET:</div>
+                <div class="quick-row">
+                    <button class="btn-sm" onclick="autoPickTargetForOdds(0.25)">25%</button>
+                    <button class="btn-sm" onclick="autoPickTargetForOdds(0.50)">50%</button>
+                    <button class="btn-sm" onclick="autoPickTargetForOdds(0.75)">75%</button>
+                    <button class="btn-sm" id="btn-max-odds" onclick="autoPickTargetForOdds(0.85)">Max</button>
+                </div>
+            </div>
+        </div>
+        <button class="btn-main" id="upgrade-btn" disabled onclick="spinUpgrade()">SPIN UPGRADE</button>
+    </div>
+    <div class="mode-view" id="view-crash">
+        <div class="arena">
+            <div class="box">
+                <div class="box-label" id="lbl-crash-stake">STAKED ITEMS</div>
+                <div id="crash-stake-val" style="font-size: 20px; font-weight:900; color: #2ed573;">$0</div>
+                <div id="crash-stake-cnt" style="color:#8c96b5; font-size: 10px;">Select items below</div>
+                <div class="box-label" id="lbl-auto-stop" style="margin-top:8px; margin-bottom:2px;">AUTO STOP (MULT)</div>
+                <input type="number" id="crash-autostop-input" class="money-input" min="1.01" step="0.1" placeholder="Off" style="color:#ffa502; font-size:14px;">
+                <div class="quick-row">
+                    <button class="btn-sm" onclick="setAutoStop(1.5)">1.5x</button>
+                    <button class="btn-sm" onclick="setAutoStop(2.0)">2.0x</button>
+                    <button class="btn-sm" onclick="setAutoStop(5.0)">5.0x</button>
+                    <button class="btn-sm" id="btn-auto-off" onclick="setAutoStop(0)">Off</button>
+                </div>
+                <button class="btn-main" id="crash-action-btn" style="width:100%; margin-top:10px; padding:10px; font-size:13px;" onclick="handleCrashAction()">STAKE ITEMS NOW</button>
+            </div>
+            <div class="crash-screen">
+                <div class="crash-stars" id="crash-stars"></div>
+                <div class="crash-planet" id="crash-planet"></div>
+                <div class="crash-rocket" id="crash-rocket">🚀</div>
+                <div class="crash-mult" id="crash-mult" style="color:#fff;">5.0s</div>
+                <div id="crash-status" style="color:#8c96b5; font-size:11px; font-weight:700; z-index:4; margin-top:4px; text-shadow: 0 2px 6px #000;">PREPARING LAUNCH</div>
+                <div class="crash-history" id="crash-past-mults"></div>
+            </div>
+            <div class="box">
+                <div class="box-label" id="lbl-live-upgrade">LIVE PRIZE</div>
+                <div id="crash-prize-icon" style="font-size: 36px; margin: 4px 0;">📦</div>
+                <div id="crash-prize-name" style="font-size: 14px; font-weight:900; color: #ffa502;"></div>
+                <div id="crash-live-win" style="color:#2ed573; font-size: 11px; font-weight:800; margin-top:4px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mode-view" id="view-cases">
+        <div class="arena" style="flex-direction: column;">
+            <div id="case-store-view" class="case-store-grid"></div>
+            <div id="case-roulette-view" class="case-roulette-box" style="display:none;">
+                <div class="case-roulette-header">
+                    <button class="btn-sm" id="btn-back-cases" onclick="closeCaseRoulette()">← All Cases</button>
+                    <div style="font-weight:900; font-size:14px;">
+                        <span id="active-case-icon">🎁</span> <span id="active-case-title">Case Name</span>
+                    </div>
+                    <div id="active-case-price" style="font-weight:900; color:#2ed573; font-size:13px;">$120</div>
+                </div>
+                <div class="case-track-wrap">
+                    <div class="case-line"></div>
+                    <div class="case-track" id="case-track"></div>
+                </div>
+                <button class="btn-main" id="case-open-btn" onclick="openCase()">OPEN CASE</button>
+                <div style="width:100%; max-width:620px; text-align:left;">
+                    <div id="lbl-case-contents" style="font-size:10px; color:#8c96b5; font-weight:800; margin-bottom:4px;">POSSIBLE DROPS IN THIS CASE:</div>
+                    <div class="case-pool-strip" id="active-case-pool"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-msg" style="min-height: 22px; margin-top: 8px; font-size: 13px; font-weight: 800;"></div>
+
+    <div class="bottom-panel">
+        <div class="sub-tabs">
+            <div class="sub-tab-group">
+                <button class="sub-tab active" id="subtab-all" onclick="setBottomTab('all')">🎒 <span id="lbl-sub-all">Inventory</span> (<span id="inv-count">0</span>)</button>
+                <button class="sub-tab" id="subtab-won" onclick="setBottomTab('won')">🏆 <span id="lbl-sub-won">Won Items</span> (<span id="won-count">0</span>)</button>
+                <button class="sub-tab" id="subtab-targets" onclick="setBottomTab('targets')">🎯 <span id="lbl-sub-tgt">Targets</span> (<span id="target-count">0</span>)</button>
+            </div>
+            <div id="inv-actions" style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button class="btn-sm" id="btn-sel-all" onclick="selectAllVisible()">All</button>
+                <button class="btn-sm btn-gold" id="btn-sell-sel" onclick="sellSelected()">Sell Sel.</button>
+                <button class="btn-sm btn-gold" id="btn-sell-all" onclick="sellAllVisible()">Sell All</button>
+            </div>
+        </div>
+        <div class="items" id="unified-grid"></div>
+    </div>
+</div>
+
+<div class="dev-overlay" id="dev-modal">
+    <div class="dev-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="color:#2ed573; font-size:14px;">🛠️ DEV CONSOLE</strong>
+            <button class="btn-sm" onclick="closeDevConsole()">✖</button>
+        </div>
+        <div id="dev-auth-view">
+            <div style="font-size:11px; color:#8c96b5; margin-bottom:6px;">Enter Admin Password:</div>
+            <input type="password" id="dev-pass-input" class="money-input" placeholder="•••" onkeydown="if(event.key==='Enter') checkDevPass()">
+            <div id="dev-pass-err" style="color:#ff4757; font-size:11px; min-height:16px; margin-top:4px;"></div>
+            <button class="btn-main" style="width:100%; padding:9px; font-size:13px; margin-top:4px;" onclick="checkDevPass()">UNLOCK</button>
+        </div>
+        <div id="dev-tools-view" style="display:none;">
+            <div style="font-size:11px; color:#8c96b5; text-align:left; font-weight:700;">ADD / SET CASH ($):</div>
+            <input type="number" id="dev-cash-input" class="money-input" value="1000" min="0">
+            <div class="quick-row" style="margin-top:8px;">
+                <button class="btn-sm btn-gold" onclick="devAddCash(100)">+$100</button>
+                <button class="btn-sm btn-gold" onclick="devAddCash(1000)">+$1K</button>
+                <button class="btn-sm btn-gold" onclick="devAddCash(10000)">+$10K</button>
+                <button class="btn-sm btn-blue" onclick="devAddCustomCash()">+Input</button>
+            </div>
+            <hr style="border-color:#262c47; margin:12px 0;">
+            <div class="quick-row">
+                <button class="btn-sm" onclick="devSpawnJunk()">+4 Random Junk</button>
+                <button class="btn-sm" onclick="devResetFreeTimer()">Reset 2H Case</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const I18N = {
+        en: {
+            brand: "MC CASINO", tabUpg: "Upgrader", tabCrash: "Crash", tabCases: "Cases",
+            bal: "BAL:", reset: "Reset",
+            recent: "RECENT:", emptyHist: "Tap items below to stake in Upgrader or Crash!",
+            totalStake: "YOUR STAKE", itemsOnly: "Items Only", itemsPlusCash: "Items + Cash",
+            cashOn: "💵 Use Cash: ON", cashOff: "💵 Use Cash: OFF", winChance: "WIN CHANCE",
+            targetReward: "TARGET REWARD", autoOdds: "AUTO-PICK TARGET:", max: "Max",
+            spinUpg: "SPIN UPGRADE", crashStake: "STAKED ITEMS", selectBelow: "Select items below",
+            itemsSel: "selected", autoStop: "AUTO STOP (MULT)", off: "Off",
+            stakeNow: "STAKE ITEMS NOW", stakeNext: "STAKE NEXT ROUND", itemsLocked: "LOCKED",
+            claim: "CLAIM", prepLaunch: "PREPARING LAUNCH — STAKE ITEMS!", inFlight: "ROCKET IN FLIGHT!",
+            crashedNext: "CRASHED! Next in", liveUpg: "LIVE PRIZE",
+            higherMult: "Higher mult = better item!", launchingSoon: "Launching soon...",
+            autoStopAt: "Auto Stop @", rocketVal: "Value:",
+            freeReady: "FREE READY!", openFree: "OPEN FREE CASE", nextFreeIn: "NEXT IN",
+            buyOpen: "OPEN CASE", backCases: "← All Cases", caseContents: "POSSIBLE DROPS IN THIS CASE:",
+            subAll: "Inventory", subWon: "Won Items", subTgt: "Targets",
+            selAll: "All", sellSel: "Sell Sel.", sellAll: "Sell All", sell: "Sell",
+            noJunk: "Inventory empty! Open the 2H Free Box in Cases.",
+            noWon: "No won items yet! Win in Upgrader, Crash, or Cases.",
+            msgSoldSel: "💰 Sold selected items for +$",
+            msgSoldAll: "💰 Sold items for +$",
+            msgSoldItem: "💰 Sold for +$",
+            msgPickFirst: "Select items (or add cash) first!",
+            msgUpgWin: "🎉 WON: ", msgUpgFail: "💥 FAILED! Lost $",
+            msgUnboxed: "📦 UNBOXED: ", msgStaked: "🎟️ Staked $",
+            msgAutoStop: "🚀 AUTO STOP @ ", msgCashedOut: "🚀 CLAIMED @ ", msgWonWord: " → "
+        },
+        ru: {
+            brand: "МС КАЗИНО", tabUpg: "Апгрейд", tabCrash: "Краш", tabCases: "Кейсы",
+            bal: "БАЛ:", reset: "Сброс",
+            recent: "ИСТОРИЯ:", emptyHist: "Выбери предметы снизу для Апгрейда или Краша!",
+            totalStake: "ТВОЯ СТАВКА", itemsOnly: "Только предметы", itemsPlusCash: "Предметы + Деньги",
+            cashOn: "💵 Деньги: ВКЛ", cashOff: "💵 Деньги: ВЫКЛ", winChance: "ШАНС",
+            targetReward: "ЦЕЛЬ АПГРЕЙДА", autoOdds: "АВТО-ЦЕЛЬ ПО ШАНСУ:", max: "Макс",
+            spinUpg: "КРУТИТЬ АПГРЕЙД", crashStake: "СТАВКА ПРЕДМЕТОВ", selectBelow: "Выбери снизу",
+            itemsSel: "выбрано", autoStop: "АВТО-СТОП (X)", off: "Выкл",
+            stakeNow: "ПОСТАВИТЬ", stakeNext: "НА СЛЕД. РАУНД", itemsLocked: "ПРИНЯТО",
+            claim: "ЗАБРАТЬ", prepLaunch: "ВЗЛЁТ СКОРО — СТАВЬТЕ!", inFlight: "РАКЕТА ЛЕТИТ!",
+            crashedNext: "ВЗРЫВ! След. через", liveUpg: "ТЕКУЩИЙ ПРИЗ",
+            higherMult: "Выше X = круче приз!", launchingSoon: "Скоро старт...",
+            autoStopAt: "Авто-стоп @", rocketVal: "Цена:",
+            freeReady: "БЕСПЛАТНО!", openFree: "ОТКРЫТЬ БЕСПЛАТНО", nextFreeIn: "ЧЕРЕЗ",
+            buyOpen: "ОТКРЫТЬ КЕЙС", backCases: "← Все кейсы", caseContents: "ВОЗМОЖНЫЙ ДРОП ИЗ КЕЙСА:",
+            subAll: "Инвентарь", subWon: "Выигрыши", subTgt: "Цели",
+            selAll: "Все", sellSel: "Прод. выбр.", sellAll: "Прод. всё", sell: "Прод.",
+            noJunk: "Пусто! Открой бесплатный кейс во вкладке Кейсы.",
+            noWon: "Пока нет побед! Выиграй в Апгрейде, Краше или Кейсах.",
+            msgSoldSel: "💰 Продано выбранное за +$",
+            msgSoldAll: "💰 Продано всё за +$",
+            msgSoldItem: "💰 Продано за +$",
+            msgPickFirst: "Сначала выбери предметы (или добавь деньги)!",
+            msgUpgWin: "🎉 ПОБЕДА: ", msgUpgFail: "💥 НЕУДАЧА! Сгорело $",
+            msgUnboxed: "📦 ВЫПАЛО: ", msgStaked: "🎟️ Поставлено $",
+            msgAutoStop: "🚀 АВТО-СТОП @ ", msgCashedOut: "🚀 ЗАБРАНО @ ", msgWonWord: " → "
+        }
+    };
+    const TARGETS = [
+        { id: "iron_block", name: "Iron Block (8x)", nameRu: "Железный блок (8x)", value: 40, icon: "⬜", rarity: "common" },
+        { id: "coal_block", name: "Coal Block (16x)", nameRu: "Угольный блок (16x)", value: 45, icon: "⬛", rarity: "common" },
+        { id: "copper_block", name: "Copper Block (16x)", nameRu: "Медный блок (16x)", value: 50, icon: "🟧", rarity: "common" },
+        { id: "ender_pearls", name: "Ender Pearls (16x)", nameRu: "Эндер-жемчуг (16x)", value: 55, icon: "🟣", rarity: "common" },
+        { id: "slime_block", name: "Slime Block (8x)", nameRu: "Блок слизи (8x)", value: 60, icon: "🟩", rarity: "common" },
+        { id: "honey_block", name: "Honey Block (8x)", nameRu: "Блок мёда (8x)", value: 65, icon: "🍯", rarity: "uncommon" },
+        { id: "golden_apple", name: "Golden Apple (2x)", nameRu: "Золотое яблоко (2x)", value: 70, icon: "🍎", rarity: "uncommon" },
+        { id: "blaze_rods", name: "Blaze Rods (16x)", nameRu: "Огненные стержни (16x)", value: 75, icon: "🔥", rarity: "uncommon" },
+        { id: "ghast_tear", name: "Ghast Tears (4x)", nameRu: "Слёзы гаста (4x)", value: 82, icon: "💧", rarity: "uncommon" },
+        { id: "unbreaking_3", name: "Unbreaking III", nameRu: "Прочность III", value: 90, icon: "📘", rarity: "uncommon" },
+        { id: "feather_falling_4", name: "Feather Falling IV", nameRu: "Невесомость IV", value: 100, icon: "🪶", rarity: "uncommon" },
+        { id: "efficiency_5", name: "Efficiency V", nameRu: "Эффективность V", value: 115, icon: "📘", rarity: "uncommon" },
+        { id: "power_5", name: "Power V Book", nameRu: "Сила V", value: 125, icon: "🏹", rarity: "rare" },
+        { id: "sharpness_5", name: "Sharpness V", nameRu: "Острота V", value: 135, icon: "⚔️", rarity: "rare" },
+        { id: "fortune_3", name: "Fortune III", nameRu: "Удача III", value: 145, icon: "📘", rarity: "rare" },
+        { id: "protection_4", name: "Protection IV", nameRu: "Защита IV", value: 155, icon: "🛡️", rarity: "rare" },
+        { id: "silk_touch", name: "Silk Touch", nameRu: "Шёлковое касание", value: 165, icon: "📘", rarity: "rare" },
+        { id: "looting_3", name: "Looting III", nameRu: "Добыча III", value: 185, icon: "📘", rarity: "rare" },
+        { id: "wind_burst_3", name: "Wind Burst III", nameRu: "Порыв ветра III", value: 205, icon: "🌪️", rarity: "rare" },
+        { id: "mending", name: "Mending Book", nameRu: "Починка", value: 225, icon: "📗", rarity: "rare" },
+        { id: "infinity_bow", name: "Infinity Flame Bow", nameRu: "Топ Лук Бесконечность", value: 250, icon: "🏹", rarity: "epic" },
+        { id: "diamond_block", name: "Diamond Block", nameRu: "Алмазный блок", value: 280, icon: "💎", rarity: "epic" },
+        { id: "emerald_block", name: "Emerald Block (4x)", nameRu: "Изумрудный блок (4x)", value: 310, icon: "❇️", rarity: "epic" },
+        { id: "totem", name: "Totem of Undying", nameRu: "Тотем бессмертия", value: 340, icon: "🗿", rarity: "epic" },
+        { id: "diamond_pick", name: "Fortune Diamond Pick", nameRu: "Алмазная кирка Удача III", value: 370, icon: "⛏️", rarity: "epic" },
+        { id: "shulker_box", name: "Shulker Box (2x)", nameRu: "Шалкер (2x)", value: 400, icon: "🟪", rarity: "epic" },
+        { id: "end_crystal", name: "End Crystals (8x)", nameRu: "Кристаллы Энда (8x)", value: 440, icon: "🔮", rarity: "epic" },
+        { id: "enchanted_gapple", name: "Notch Apple", nameRu: "Чар. золотое яблоко", value: 480, icon: "🌟", rarity: "epic" },
+        { id: "sponge_stack", name: "Sponges (32x)", nameRu: "Губки (32x)", value: 520, icon: "🧽", rarity: "legendary" },
+        { id: "trident", name: "Channeling Trident", nameRu: "Трезубец", value: 560, icon: "🔱", rarity: "legendary" },
+        { id: "riptide_trident", name: "Riptide III Trident", nameRu: "Трезубец Тягун III", value: 600, icon: "🌊", rarity: "legendary" },
+        { id: "netherite_ingot", name: "Netherite Ingot", nameRu: "Незерит слиток", value: 650, icon: "🧱", rarity: "legendary" },
+        { id: "conduit", name: "Heart Conduit", nameRu: "Морской проводник", value: 710, icon: "💠", rarity: "legendary" },
+        { id: "wither_skull", name: "Wither Skull (3x)", nameRu: "Череп визера (3x)", value: 780, icon: "💀", rarity: "legendary" },
+        { id: "nether_star", name: "Nether Star", nameRu: "Звезда Незера", value: 860, icon: "✨", rarity: "legendary" },
+        { id: "elytra", name: "Elytra Wings", nameRu: "Элитры", value: 950, icon: "🪽", rarity: "legendary" },
+        { id: "unbreaking_elytra", name: "Mending Elytra", nameRu: "Элитры с Починкой", value: 1100, icon: "🦋", rarity: "mythic" },
+        { id: "beacon", name: "Nether Star Beacon", nameRu: "Маяк", value: 1250, icon: "🔦", rarity: "mythic" },
+        { id: "netherite_sword", name: "Max Netherite Sword", nameRu: "Топ Незерит Меч", value: 1450, icon: "🗡️", rarity: "mythic" },
+        { id: "netherite_pick", name: "Max Netherite Pick", nameRu: "Топ Незерит Кирка", value: 1600, icon: "⛏️", rarity: "mythic" },
+        { id: "heavy_core", name: "Heavy Core (Mace)", nameRu: "Тяжёлое ядро", value: 1750, icon: "🔨", rarity: "mythic" },
+        { id: "wind_mace", name: "Enchanted Mace", nameRu: "Чарованная Булава", value: 2100, icon: "⚡", rarity: "mythic" },
+        { id: "netherite_block", name: "Netherite Block", nameRu: "Незерит блок", value: 2500, icon: "⬛", rarity: "mythic" },
+        { id: "shulker_of_totems", name: "Shulker of Totems", nameRu: "Шалкер Тотемов", value: 3000, icon: "🧰", rarity: "mythic" },
+        { id: "dragon_egg", name: "Dragon Egg", nameRu: "Яйцо дракона", value: 3500, icon: "🥚", rarity: "mythic" },
+        { id: "spawner_pig", name: "Mob Spawner", nameRu: "Спавнер мобов", value: 4200, icon: "🕸️", rarity: "mythic" },
+        { id: "full_netherite", name: "Max Netherite Set", nameRu: "Незерит Сет", value: 5000, icon: "🛡️", rarity: "mythic" },
+        { id: "god_kit", name: "PvP Crystal God Kit", nameRu: "Кристалл ПвП Кит", value: 7500, icon: "👑", rarity: "mythic" },
+        { id: "beacon_pyramid", name: "Full Beacon Pyramid", nameRu: "Пирамида Маяка", value: 10000, icon: "🏛️", rarity: "mythic" },
+        { id: "bedrock_block", name: "Illegal Bedrock (1x)", nameRu: "Бедрок (1x)", value: 15000, icon: "🪨", rarity: "mythic" },
+        { id: "command_block", name: "Command Block", nameRu: "Командный блок", value: 25000, icon: "🟧", rarity: "mythic" }
+    ];
+    const SAMPLE_JUNK = [
+        { name: "Dirt Block (64x)", nameRu: "Земля (64x)", value: 5, icon: "🟫", rarity: "common" },
+        { name: "Cobblestone (64x)", nameRu: "Булыжник (64x)", value: 6, icon: "🪨", rarity: "common" },
+        { name: "Poisonous Potato", nameRu: "Ядовитый картофель", value: 8, icon: "🥔", rarity: "common" },
+        { name: "Dead Bush (16x)", nameRu: "Мёртвый куст (16x)", value: 9, icon: "🌿", rarity: "common" },
+        { name: "Kelp (64x)", nameRu: "Ламинария (64x)", value: 10, icon: "🌱", rarity: "common" },
+        { name: "Rotten Flesh (64x)", nameRu: "Гнилая плоть (64x)", value: 12, icon: "🥩", rarity: "common" },
+        { name: "Bone (32x)", nameRu: "Кость (32x)", value: 14, icon: "🦴", rarity: "common" },
+        { name: "String (64x)", nameRu: "Нить (64x)", value: 15, icon: "🕸️", rarity: "common" },
+        { name: "Spider Eye (16x)", nameRu: "Паучий глаз (16x)", value: 16, icon: "👁️", rarity: "common" },
+        { name: "Golden Sword", nameRu: "Золотой меч", value: 18, icon: "🗡️", rarity: "common" },
+        { name: "Leather Boots", nameRu: "Кожаные ботинки", value: 20, icon: "👢", rarity: "common" },
+        { name: "Wooden Bowl (16x)", nameRu: "Миска (16x)", value: 22, icon: "🥣", rarity: "common" },
+        { name: "Bane of Arthropods II", nameRu: "Бич членистоногих II", value: 25, icon: "📕", rarity: "common" },
+        { name: "Curse of Vanishing", nameRu: "Проклятие утраты", value: 28, icon: "📕", rarity: "uncommon" },
+        { name: "Curse of Binding", nameRu: "Проклятие несъёмности", value: 30, icon: "📕", rarity: "uncommon" },
+        { name: "Saddle", nameRu: "Седло", value: 32, icon: "🐴", rarity: "uncommon" },
+        { name: "Chainmail Helmet", nameRu: "Кольчужный шлем", value: 35, icon: "🪖", rarity: "uncommon" },
+        { name: "Projectile Prot III", nameRu: "Защита от снарядов III", value: 38, icon: "📕", rarity: "uncommon" },
+        { name: "Blast Protection III", nameRu: "Взрывоустойчивость III", value: 42, icon: "📕", rarity: "uncommon" },
+        { name: "Lure II Book", nameRu: "Приманка II", value: 45, icon: "🎣", rarity: "uncommon" },
+        { name: "Smite IV Book", nameRu: "Небесная кара IV", value: 50, icon: "📕", rarity: "rare" },
+        { name: "Rabbit Foot", nameRu: "Кроличья лапка", value: 55, icon: "🐇", rarity: "rare" },
+        { name: "Glow Ink Sac (16x)", nameRu: "Светящийся чернильный мешок", value: 60, icon: "🦑", rarity: "rare" },
+        { name: "Name Tag", nameRu: "Бирка", value: 65, icon: "🏷️", rarity: "rare" },
+        { name: "Spyglass", nameRu: "Подзорная труба", value: 70, icon: "🔭", rarity: "rare" },
+        { name: "Clock", nameRu: "Часы", value: 75, icon: "🕰️", rarity: "rare" },
+        { name: "Compass", nameRu: "Компас", value: 80, icon: "🧭", rarity: "rare" },
+        { name: "Nautilus Shell", nameRu: "Раковина наутилуса", value: 85, icon: "🐚", rarity: "epic" },
+        { name: "Goat Horn", nameRu: "Козий рог", value: 90, icon: "📯", rarity: "epic" },
+        { name: "Music Disc", nameRu: "Пластинка", value: 100, icon: "💿", rarity: "epic" },
+        { name: "Pufferfish Bucket", nameRu: "Ведро с иглобрюхом", value: 110, icon: "🐡", rarity: "epic" }
+    ];
+
+    function buildWeightedCasePool(cost, customJunk) {
+        const allPool = SAMPLE_JUNK.concat(TARGETS);
+        const lowTier = allPool.filter(function(i) { return i.value >= cost * 0.12 && i.value <= cost * 0.45; });
+        const midTier = allPool.filter(function(i) { return i.value > cost * 0.45 && i.value <= cost * 0.85; });
+        const breakEven = allPool.filter(function(i) { return i.value > cost * 0.85 && i.value <= cost * 1.45; });
+        const bigWin = allPool.filter(function(i) { return i.value > cost * 1.45 && i.value <= cost * 4.5; });
+
+        const pickSpread = function(arr, count) {
+            if (arr.length <= count) return arr;
+            const out = [];
+            for (let i = 0; i < count; i++) {
+                out.push(arr[Math.floor((i * arr.length) / count)]);
+            }
+            return out;
+        };
+
+        let entries = [];
+        const addGroup = function(items, totalWeight) {
+            if (!items.length) return;
+            const each = totalWeight / items.length;
+            items.forEach(function(it) {
+                entries.push(Object.assign({}, it, { weight: each }));
+            });
+        };
+
+        addGroup(customJunk || pickSpread(lowTier, 3), 46);
+        addGroup(pickSpread(midTier, 2), 26);
+        addGroup(pickSpread(breakEven, 2), 18);
+        addGroup(pickSpread(bigWin, 2), 10);
+
+        const totalW = entries.reduce(function(s, e) { return s + e.weight; }, 0);
+        return entries.map(function(e) {
+            e.chancePct = ((e.weight / totalW) * 100).toFixed(1);
+            return e;
+        });
+    }
+
+    function pickWeightedDrop(pool) {
+        const totalW = pool.reduce(function(s, i) { return s + (i.weight || 1); }, 0);
+        let r = Math.random() * totalW;
+        for (let i = 0; i < pool.length; i++) {
+            r -= (pool[i].weight || 1);
+            if (r <= 0) return pool[i];
+        }
+        return pool[0];
+    }
+
+    const FREE_POOL = SAMPLE_JUNK.slice(12, 20).concat(TARGETS.slice(0, 4)).map(function(it) {
+        return Object.assign({}, it, { weight: 1, chancePct: (100 / 12).toFixed(1) });
+    });
+
+    const CASES = [
+        { name: "2H Free Box", nameRu: "Бонус Кейс (2ч)", icon: "🎁", rarity: "uncommon", cost: 0, isFree: true, pool: FREE_POOL },
+        { name: "Miner's Satchel", nameRu: "Сумка Шахтёра", icon: "🪨", rarity: "common", cost: 35, pool: buildWeightedCasePool(35) },
+        { name: "Honey & Hive Box", nameRu: "Медовый Ящик", icon: "🍯", rarity: "common", cost: 55, pool: buildWeightedCasePool(55, [SAMPLE_JUNK[2], SAMPLE_JUNK[5], SAMPLE_JUNK[10]]) },
+        { name: "Redstone Crate", nameRu: "Редстоун Ящик", icon: "🧭", rarity: "uncommon", cost: 85, pool: buildWeightedCasePool(85) },
+        { name: "Enchantment Crate", nameRu: "Ящик Чар", icon: "🧰", rarity: "rare", cost: 120, pool: buildWeightedCasePool(120) },
+        { name: "Ocean Explorer", nameRu: "Морской Сундук", icon: "🐚", rarity: "rare", cost: 165, pool: buildWeightedCasePool(165) },
+        { name: "Nether Fortress", nameRu: "Крепость Незера", icon: "🔥", rarity: "rare", cost: 210, pool: buildWeightedCasePool(210) },
+        { name: "Diamond Stash", nameRu: "Алмазный Тайник", icon: "💎", rarity: "epic", cost: 275, pool: buildWeightedCasePool(275) },
+        { name: "Netherite Vault", nameRu: "Незерит Сейф", icon: "🔮", rarity: "epic", cost: 350, pool: buildWeightedCasePool(350) },
+        { name: "Trial Chamber", nameRu: "Дворец Испытаний", icon: "🌪️", rarity: "epic", cost: 430, pool: buildWeightedCasePool(430) },
+        { name: "End City Chest", nameRu: "Сундук Энда", icon: "🟪", rarity: "epic", cost: 520, pool: buildWeightedCasePool(520) },
+        { name: "Trident Armory", nameRu: "Арсенал Трезубцев", icon: "🔱", rarity: "legendary", cost: 640, pool: buildWeightedCasePool(640) },
+        { name: "Wither Boss Box", nameRu: "Ящик Визера", icon: "💀", rarity: "legendary", cost: 780, pool: buildWeightedCasePool(780) },
+        { name: "Elytra Hangar", nameRu: "Ангар Элитр", icon: "🪽", rarity: "legendary", cost: 950, pool: buildWeightedCasePool(950) },
+        { name: "Beacon Forge", nameRu: "Кузница Маяков", icon: "🔦", rarity: "mythic", cost: 1200, pool: buildWeightedCasePool(1200) },
+        { name: "Heavy Mace Box", nameRu: "Кейс Булавы", icon: "🔨", rarity: "mythic", cost: 1550, pool: buildWeightedCasePool(1550) },
+        { name: "Netherite Hoard", nameRu: "Незерит Клад", icon: "⬛", rarity: "mythic", cost: 2000, pool: buildWeightedCasePool(2000) },
+        { name: "Ender Dragon Egg", nameRu: "Яйцо Дракона", icon: "🥚", rarity: "mythic", cost: 2650, pool: buildWeightedCasePool(2650) },
+        { name: "PvP Crystal God", nameRu: "Кристалл ПвП", icon: "👑", rarity: "mythic", cost: 3600, pool: buildWeightedCasePool(3600) },
+        { name: "Bedrock Anomaly", nameRu: "Аномалия Бедрока", icon: "🪨", rarity: "mythic", cost: 5200, pool: buildWeightedCasePool(5200) },
+        { name: "Admin Command Box", nameRu: "Админ Кейс", icon: "🟧", rarity: "mythic", cost: 7500, pool: buildWeightedCasePool(7500) }
+    ];
+    const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+    let lang = localStorage.getItem('mc_v9_lang') || 'en';
+    let balance = parseFloat(localStorage.getItem('mc_v9_bal'));
+    if (isNaN(balance)) balance = 250;
+    let inventory = JSON.parse(localStorage.getItem('mc_v9_inv')) || [];
+    let rollHistory = JSON.parse(localStorage.getItem('mc_v9_hist')) || [];
+    let lastFreeClaim = parseInt(localStorage.getItem('mc_v9_free_ts')) || 0;
+
+    let selectedUids = [];
+    let selectedTarget = TARGETS.at(0);
+    let selectedCaseIdx = 0;
+    let caseMenuOpen = false;
+    let bottomTab = 'all';
+    let isSpinning = false;
+    let useCashInUpgrader = false;
+
+    let secretTapTimes = [];
+    let devUnlocked = false;
+
+    function handleSecretTap() {
+        const now = Date.now();
+        secretTapTimes.push(now);
+        secretTapTimes = secretTapTimes.filter(function(ts) { return (now - ts) <= 2000; });
+        if (secretTapTimes.length >= 5) {
+            secretTapTimes = [];
+            openDevConsole();
+        }
+    }
+
+    function openDevConsole() {
+        document.getElementById('dev-modal').style.display = 'flex';
+        document.getElementById('dev-pass-err').innerText = '';
+        if (devUnlocked) {
+            document.getElementById('dev-auth-view').style.display = 'none';
+            document.getElementById('dev-tools-view').style.display = 'block';
+        } else {
+            document.getElementById('dev-auth-view').style.display = 'block';
+            document.getElementById('dev-tools-view').style.display = 'none';
+            document.getElementById('dev-pass-input').value = '';
+            setTimeout(function() { document.getElementById('dev-pass-input').focus(); }, 50);
+        }
+    }
+
+    function closeDevConsole() {
+        document.getElementById('dev-modal').style.display = 'none';
+    }
+
+    function checkDevPass() {
+        const val = document.getElementById('dev-pass-input').value.trim();
+        if (val === '228') {
+            devUnlocked = true;
+            document.getElementById('dev-auth-view').style.display = 'none';
+            document.getElementById('dev-tools-view').style.display = 'block';
+        } else {
+            document.getElementById('dev-pass-err').innerText = 'Wrong password!';
+            document.getElementById('dev-pass-input').value = '';
+        }
+    }
+
+    function devAddCash(amount) {
+        if (!devUnlocked) return;
+        balance += amount;
+        saveState();
+        render();
+    }
+
+    function devAddCustomCash() {
+        if (!devUnlocked) return;
+        const val = parseFloat(document.getElementById('dev-cash-input').value) || 0;
+        if (val > 0) {
+            balance += val;
+            saveState();
+            render();
+        }
+    }
+
+    function devSpawnJunk() {
+        if (!devUnlocked) return;
+        for (let i = 0; i < 4; i++) {
+            const rnd = SAMPLE_JUNK[Math.floor(Math.random() * SAMPLE_JUNK.length)];
+            inventory.unshift(Object.assign({}, rnd, { uid: 'item_' + Date.now() + '_' + Math.random(), isWon: false }));
+        }
+        saveState();
+        render();
+    }
+
+    function devResetFreeTimer() {
+        if (!devUnlocked) return;
+        lastFreeClaim = 0;
+        saveState();
+        render();
+    }
+    function t(key) { return I18N[lang][key] || key; }
+    function itemName(obj) { return (lang === 'ru' && obj.nameRu) ? obj.nameRu : obj.name; }
+
+    function getFreeRemainingMs() {
+        return Math.max(0, (lastFreeClaim + TWO_HOURS_MS) - Date.now());
+    }
+
+    function formatCountdown(ms) {
+        const totalSec = Math.ceil(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const pad = function(n) { return n < 10 ? '0' + n : n; };
+        return pad(h) + ':' + pad(m) + ':' + pad(s);
+    }
+
+    function toggleLang() {
+        lang = (lang === 'en') ? 'ru' : 'en';
+        localStorage.setItem('mc_v9_lang', lang);
+        applyStaticTranslations();
+        render();
+        updateCrashUI();
+    }
+
+    function saveState() {
+        localStorage.setItem('mc_v9_bal', balance.toFixed(2));
+        localStorage.setItem('mc_v9_inv', JSON.stringify(inventory));
+        localStorage.setItem('mc_v9_hist', JSON.stringify(rollHistory));
+        localStorage.setItem('mc_v9_free_ts', lastFreeClaim.toString());
+    }
+
+    function applyStaticTranslations() {
+        document.getElementById('lbl-brand').innerText = t('brand');
+        document.getElementById('lbl-tab-upg').innerText = t('tabUpg');
+        document.getElementById('lbl-tab-crash').innerText = t('tabCrash');
+        document.getElementById('lbl-tab-cases').innerText = t('tabCases');
+        document.getElementById('lbl-bal').innerText = t('bal');
+        document.getElementById('btn-reset').innerText = t('reset');
+        document.getElementById('btn-lang').innerText = (lang === 'en') ? '🌐 RU' : '🌐 EN';
+        document.getElementById('lbl-total-stake').innerText = t('totalStake');
+        document.getElementById('lbl-win-chance').innerText = t('winChance');
+        document.getElementById('lbl-target-reward').innerText = t('targetReward');
+        document.getElementById('lbl-auto-odds').innerText = t('autoOdds');
+        document.getElementById('btn-max-odds').innerText = t('max');
+        document.getElementById('upgrade-btn').innerText = t('spinUpg');
+        document.getElementById('lbl-crash-stake').innerText = t('crashStake');
+        document.getElementById('lbl-auto-stop').innerText = t('autoStop');
+        document.getElementById('crash-autostop-input').placeholder = t('off');
+        document.getElementById('btn-auto-off').innerText = t('off');
+        document.getElementById('lbl-live-upgrade').innerText = t('liveUpg');
+        document.getElementById('btn-back-cases').innerText = t('backCases');
+        document.getElementById('lbl-case-contents').innerText = t('caseContents');
+        document.getElementById('lbl-sub-all').innerText = t('subAll');
+        document.getElementById('lbl-sub-won').innerText = t('subWon');
+        document.getElementById('lbl-sub-tgt').innerText = t('subTgt');
+        document.getElementById('btn-sel-all').innerText = t('selAll');
+        document.getElementById('btn-sell-sel').innerText = t('sellSel');
+        document.getElementById('btn-sell-all').innerText = t('sellAll');
+    }
+
+    function switchMode(mode) {
+        if (isSpinning) return;
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        document.querySelectorAll('.mode-view').forEach(function(v) { v.classList.remove('active'); });
+        document.getElementById('tab-' + mode).classList.add('active');
+        document.getElementById('view-' + mode).classList.add('active');
+        if (mode === 'cases') {
+            caseMenuOpen = false;
+            renderCaseStore();
+        }
+        render();
+    }
+
+    function setBottomTab(tab) {
+        bottomTab = tab;
+        document.querySelectorAll('.sub-tab').forEach(function(b) { b.classList.remove('active'); });
+        document.getElementById('subtab-' + tab).classList.add('active');
+        document.getElementById('inv-actions').style.display = (tab === 'targets') ? 'none' : 'flex';
+        render();
+    }
+    function resetDemo() {
+        if (isSpinning) return;
+        balance = 250;
+        inventory = [];
+        for (let i = 0; i < 6; i++) {
+            const rnd = SAMPLE_JUNK[Math.floor(Math.random() * SAMPLE_JUNK.length)];
+            inventory.push(Object.assign({}, rnd, { uid: 'item_' + Date.now() + '_' + i, isWon: false }));
+        }
+        rollHistory = [];
+        selectedUids = [];
+        selectedTarget = TARGETS.at(0);
+        document.getElementById('upg-cash-input').value = 0;
+        document.getElementById('result-msg').innerText = "";
+        saveState();
+        render();
+    }
+
+    function sellSingleItem(e, uid) {
+        e.stopPropagation();
+        if (isSpinning) return;
+        const item = inventory.find(function(i) { return i.uid === uid; });
+        if (!item) return;
+        inventory = inventory.filter(function(i) { return i.uid !== uid; });
+        selectedUids = selectedUids.filter(function(id) { return id !== uid; });
+        balance += item.value;
+        saveState();
+        render();
+    }
+
+    function sellSelected() {
+        if (isSpinning || selectedUids.length === 0) return;
+        let earned = 0;
+        inventory = inventory.filter(function(i) {
+            if (selectedUids.includes(i.uid)) { earned += i.value; return false; }
+            return true;
+        });
+        selectedUids = [];
+        balance += earned;
+        document.getElementById('result-msg').innerHTML = '<span style="color:#ffa502;">' + t('msgSoldSel') + earned + '!</span>';
+        saveState();
+        render();
+    }
+
+    function sellAllVisible() {
+        if (isSpinning) return;
+        const visible = (bottomTab === 'won') ? inventory.filter(function(i) { return i.isWon; }) : inventory;
+        if (visible.length === 0) return;
+        const visibleIds = visible.map(function(i) { return i.uid; });
+        const earned = visible.reduce(function(sum, i) { return sum + i.value; }, 0);
+        inventory = inventory.filter(function(i) { return !visibleIds.includes(i.uid); });
+        selectedUids = selectedUids.filter(function(id) { return !visibleIds.includes(id); });
+        balance += earned;
+        document.getElementById('result-msg').innerHTML = '<span style="color:#ffa502;">' + t('msgSoldAll') + earned + '!</span>';
+        saveState();
+        render();
+    }
+
+    function toggleItem(uid) {
+        if (isSpinning) return;
+        selectedUids = selectedUids.includes(uid) ? selectedUids.filter(function(id) { return id !== uid; }) : selectedUids.concat(uid);
+        render();
+    }
+
+    function selectAllVisible() {
+        if (isSpinning) return;
+        const visible = (bottomTab === 'won') ? inventory.filter(function(i) { return i.isWon; }) : inventory;
+        selectedUids = visible.map(function(i) { return i.uid; });
+        render();
+    }
+
+    function selectTarget(id) {
+        if (isSpinning) return;
+        selectedTarget = TARGETS.find(function(t) { return t.id === id; });
+        setBottomTab('all');
+    }
+
+    function toggleUpgCash() {
+        if (isSpinning) return;
+        useCashInUpgrader = !useCashInUpgrader;
+        const controls = document.getElementById('upg-cash-controls');
+        if (useCashInUpgrader) {
+            controls.style.display = 'block';
+        } else {
+            controls.style.display = 'none';
+            document.getElementById('upg-cash-input').value = 0;
+        }
+        render();
+    }
+
+    function autoPickTargetForOdds(desiredChance) {
+        if (isSpinning) return;
+        const itemStake = inventory.filter(function(i) { return selectedUids.includes(i.uid); }).reduce(function(s, i) { return s + i.value; }, 0);
+        const cashStake = useCashInUpgrader ? Math.min(balance, Math.max(0, parseFloat(document.getElementById('upg-cash-input').value) || 0)) : 0;
+        const totalStake = itemStake + cashStake;
+
+        if (totalStake <= 0) {
+            document.getElementById('result-msg').innerHTML = '<span style="color:#ffa502;">' + t('msgPickFirst') + '</span>';
+            return;
+        }
+
+        const idealTargetVal = (totalStake * 0.95) / desiredChance;
+        let closest = TARGETS.at(0);
+        let minDiff = Math.abs(closest.value - idealTargetVal);
+
+        for (let i = 1; i < TARGETS.length; i++) {
+            const diff = Math.abs(TARGETS.at(i).value - idealTargetVal);
+            if (diff < minDiff) {
+                minDiff = diff;
+                closest = TARGETS.at(i);
+            }
+        }
+        selectedTarget = closest;
+        render();
+    }
+
+    function addHistory(won, label) {
+        rollHistory.unshift({ won: won, label: label });
+        if (rollHistory.length > 8) rollHistory.pop();
+    }
+    function render() {
+        const wonOnlyList = inventory.filter(function(i) { return i.isWon; });
+        document.getElementById('balance-display').innerText = '$' + Math.floor(balance);
+        document.getElementById('inv-count').innerText = inventory.length;
+        document.getElementById('won-count').innerText = wonOnlyList.length;
+        document.getElementById('target-count').innerText = TARGETS.length;
+
+        const toggleBtn = document.getElementById('upg-cash-toggle');
+        toggleBtn.innerText = useCashInUpgrader ? t('cashOn') : t('cashOff');
+        toggleBtn.style.background = useCashInUpgrader ? '#2ed573' : '#2b3252';
+        toggleBtn.style.color = useCashInUpgrader ? '#090a10' : '#e2e8f0';
+
+        const histBar = document.getElementById('history-bar');
+        if (rollHistory.length) {
+            histBar.innerHTML = '<span style="color:#636c8a; font-weight:700;">' + t('recent') + '</span>' +
+                rollHistory.map(function(h) {
+                    const cls = h.won ? 'hist-pill hist-win' : 'hist-pill hist-loss';
+                    return '<span class="' + cls + '">' + (h.won ? '✔ ' : '✖ ') + h.label + '</span>';
+                }).join('');
+        } else {
+            histBar.innerHTML = '<span style="color:#636c8a; font-weight:700;">' + t('recent') + '</span><span style="color:#4b5267;">' + t('emptyHist') + '</span>';
+        }
+
+        const grid = document.getElementById('unified-grid');
+        if (bottomTab === 'targets') {
+            grid.innerHTML = TARGETS.map(function(tg) {
+                const cls = 'card r-' + tg.rarity + ((selectedTarget && selectedTarget.id === tg.id) ? ' selected' : '');
+                return '<div class="' + cls + '" onclick="selectTarget(\'' + tg.id + '\')">' +
+                    '<div style="font-size: 22px;">' + tg.icon + '</div>' +
+                    '<div style="font-size: 11px; font-weight:600; margin: 2px 0;">' + itemName(tg) + '</div>' +
+                    '<small style="color:#ffa502; font-weight:800;">$' + tg.value + '</small></div>';
+            }).join('');
+        } else {
+            const listToShow = (bottomTab === 'won') ? wonOnlyList : inventory;
+            const emptyMsg = (bottomTab === 'won') ? t('noWon') : t('noJunk');
+            grid.innerHTML = listToShow.length ? listToShow.map(function(item) {
+                const cls = 'card r-' + item.rarity + (selectedUids.includes(item.uid) ? ' selected' : '');
+                const badge = item.isWon ? '<span class="won-badge">🏆</span>' : '';
+                return '<div class="' + cls + '" onclick="toggleItem(\'' + item.uid + '\')">' +
+                    badge +
+                    '<div><div style="font-size: 22px;">' + item.icon + '</div>' +
+                    '<div style="font-size: 11px; font-weight:600; margin: 2px 0;">' + itemName(item) + '</div></div>' +
+                    '<div class="sell-tag" onclick="sellSingleItem(event, \'' + item.uid + '\')">' + t('sell') + ' $' + item.value + '</div></div>';
+            }).join('') : '<p style="color:#636c8a; grid-column: 1/-1; font-size:12px;">' + emptyMsg + '</p>';
+        }
+
+        const itemStake = inventory.filter(function(i) { return selectedUids.includes(i.uid); }).reduce(function(s, i) { return s + i.value; }, 0);
+        let cashStake = 0;
+        if (useCashInUpgrader) {
+            cashStake = Math.max(0, parseFloat(document.getElementById('upg-cash-input').value) || 0);
+            if (cashStake > balance) cashStake = Math.floor(balance);
+        }
+        const totalStake = itemStake + cashStake;
+
+        document.getElementById('upg-total-stake').innerText = '$' + totalStake;
+        document.getElementById('upg-stake-breakdown').innerText = useCashInUpgrader
+            ? ('$' + itemStake + ' + $' + cashStake + ' (' + t('itemsPlusCash') + ')')
+            : ('$' + itemStake + ' (' + t('itemsOnly') + ')');
+
+        if (!selectedTarget || !selectedTarget.name) selectedTarget = TARGETS.at(0);
+        document.getElementById('target-icon').innerText = selectedTarget.icon;
+        document.getElementById('target-name').innerText = itemName(selectedTarget);
+        document.getElementById('target-value').innerText = '$' + selectedTarget.value;
+
+        const wheel = document.getElementById('wheel');
+        const chanceText = document.getElementById('chance-display');
+        const upgBtn = document.getElementById('upgrade-btn');
+        if (totalStake > 0 && selectedTarget && !isSpinning) {
+            const chance = Math.min(0.85, Math.max(0.01, (totalStake / selectedTarget.value) * 0.95));
+            const deg = chance * 360;
+            wheel.style.background = 'conic-gradient(#2ed573 0deg ' + deg + 'deg, #1e2235 ' + deg + 'deg 360deg)';
+            chanceText.innerText = (chance * 100).toFixed(1) + '%';
+            upgBtn.disabled = false;
+        } else {
+            if (!isSpinning) { wheel.style.background = '#1e2235'; chanceText.innerText = '0%'; }
+            upgBtn.disabled = true;
+        }
+
+        if (!caseMenuOpen) {
+            renderCaseStore();
+        } else {
+            updateCaseUI();
+        }
+    }
+
+    function spinUpgrade() {
+        const itemStake = inventory.filter(function(i) { return selectedUids.includes(i.uid); }).reduce(function(s, i) { return s + i.value; }, 0);
+        let cashStake = useCashInUpgrader ? Math.min(balance, Math.max(0, parseFloat(document.getElementById('upg-cash-input').value) || 0)) : 0;
+        const totalStake = itemStake + cashStake;
+        if (totalStake <= 0 || isSpinning) return;
+
+        isSpinning = true;
+        balance -= cashStake;
+        inventory = inventory.filter(function(i) { return !selectedUids.includes(i.uid); });
+        selectedUids = [];
+        document.getElementById('upg-cash-input').value = 0;
+
+        const winChance = Math.min(0.85, Math.max(0.01, (totalStake / selectedTarget.value) * 0.95));
+        const roll = Math.random();
+        const won = roll <= winChance;
+        render();
+
+        const wheel = document.getElementById('wheel');
+        wheel.style.transition = "transform 3s cubic-bezier(0.1, 0.85, 0.2, 1)";
+        wheel.style.transform = 'rotate(' + ((360 * 7) + (360 - roll * 360)) + 'deg)';
+
+        setTimeout(function() {
+            isSpinning = false;
+            addHistory(won, itemName(selectedTarget));
+            if (won) {
+                inventory.unshift(Object.assign({}, selectedTarget, { uid: 'win_' + Date.now(), isWon: true }));
+                document.getElementById('result-msg').innerHTML = '<span style="color:#2ed573;">' + t('msgUpgWin') + itemName(selectedTarget) + '!</span>';
+            } else {
+                document.getElementById('result-msg').innerHTML = '<span style="color:#ff4757;">' + t('msgUpgFail') + totalStake + '</span>';
+            }
+            saveState();
+            wheel.style.transition = "none";
+            wheel.style.transform = "rotate(0deg)";
+            render();
+        }, 3100);
+    }
+    function renderCaseStore() {
+        const storeEl = document.getElementById('case-store-view');
+        const rouletteEl = document.getElementById('case-roulette-view');
+        storeEl.style.display = 'grid';
+        rouletteEl.style.display = 'none';
+
+        const rem = getFreeRemainingMs();
+        storeEl.innerHTML = CASES.map(function(c, idx) {
+            let priceTag = '$' + c.cost;
+            let priceColor = '#ffa502';
+            let subId = '';
+            if (c.isFree) {
+                priceTag = rem <= 0 ? t('freeReady') : formatCountdown(rem);
+                priceColor = rem <= 0 ? '#2ed573' : '#8c96b5';
+                subId = ' id="free-case-timer"';
+            } else if (c.cost <= 120) {
+                priceColor = '#1e90ff';
+            }
+            return '<div class="case-card r-' + c.rarity + '" onclick="openCaseMenu(' + idx + ')">' +
+                '<div style="font-size:28px; margin-bottom:2px;">' + c.icon + '</div>' +
+                '<div style="font-weight:800; font-size:11px; margin-bottom:4px;">' + itemName(c) + '</div>' +
+                '<small' + subId + ' style="color:' + priceColor + '; font-weight:900; font-size:11px;">' + priceTag + '</small></div>';
+        }).join('');
+    }
+
+    function openCaseMenu(idx) {
+        if (isSpinning) return;
+        selectedCaseIdx = idx;
+        caseMenuOpen = true;
+
+        document.getElementById('case-store-view').style.display = 'none';
+        document.getElementById('case-roulette-view').style.display = 'flex';
+
+        const activeCase = CASES[idx];
+        document.getElementById('active-case-icon').innerText = activeCase.icon;
+        document.getElementById('active-case-title').innerText = itemName(activeCase);
+
+        document.getElementById('active-case-pool').innerHTML = activeCase.pool.map(function(p) {
+            const valCol = p.value >= activeCase.cost ? '#2ed573' : '#ff6b81';
+            return '<div class="pool-mini r-' + p.rarity + '">' +
+                '<div style="font-size:18px;">' + p.icon + '</div>' +
+                '<div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + itemName(p) + '</div>' +
+                '<div style="color:' + valCol + '; font-weight:800;">$' + p.value + '</div>' +
+                '<div style="color:#8c96b5; font-size:8px;">' + p.chancePct + '%</div></div>';
+        }).join('');
+
+        buildCasePreview();
+        updateCaseUI();
+    }
+
+    function closeCaseRoulette() {
+        if (isSpinning) return;
+        caseMenuOpen = false;
+        renderCaseStore();
+    }
+
+    function updateCaseUI() {
+        const rem = getFreeRemainingMs();
+
+        if (!caseMenuOpen) {
+            const timerEl = document.getElementById('free-case-timer');
+            if (timerEl) {
+                timerEl.innerText = rem <= 0 ? t('freeReady') : formatCountdown(rem);
+                timerEl.style.color = rem <= 0 ? '#2ed573' : '#8c96b5';
+            }
+            return;
+        }
+
+        const activeCase = CASES[selectedCaseIdx];
+        const caseBtn = document.getElementById('case-open-btn');
+        const backBtn = document.getElementById('btn-back-cases');
+        const priceEl = document.getElementById('active-case-price');
+        backBtn.disabled = isSpinning;
+
+        if (activeCase.isFree) {
+            if (rem <= 0) {
+                priceEl.innerText = t('freeReady');
+                priceEl.style.color = '#2ed573';
+                caseBtn.innerText = t('openFree');
+                caseBtn.disabled = isSpinning;
+            } else {
+                priceEl.innerText = formatCountdown(rem);
+                priceEl.style.color = '#8c96b5';
+                caseBtn.innerText = t('nextFreeIn') + ' ' + formatCountdown(rem);
+                caseBtn.disabled = true;
+            }
+        } else {
+            priceEl.innerText = '$' + activeCase.cost;
+            priceEl.style.color = '#ffa502';
+            caseBtn.innerText = t('buyOpen') + ' ($' + activeCase.cost + ')';
+            caseBtn.disabled = (balance < activeCase.cost || isSpinning);
+        }
+    }
+
+    function buildCasePreview() {
+        const track = document.getElementById('case-track');
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0px)';
+        const pool = CASES[selectedCaseIdx].pool;
+        let html = '';
+        for (let i = 0; i < 35; i++) {
+            const item = pickWeightedDrop(pool);
+            html += '<div class="case-slot r-' + item.rarity + '"><div style="font-size:24px;">' + item.icon + '</div><div style="font-size:10px; font-weight:700;">' + itemName(item) + '</div><small style="color:#ffa502; font-size:10px;">$' + item.value + '</small></div>';
+        }
+        track.innerHTML = html;
+    }
+
+    function openCase() {
+        const activeCase = CASES[selectedCaseIdx];
+        if (isSpinning) return;
+        if (activeCase.isFree) {
+            if (getFreeRemainingMs() > 0) return;
+            lastFreeClaim = Date.now();
+        } else {
+            if (balance < activeCase.cost) return;
+            balance -= activeCase.cost;
+        }
+        isSpinning = true;
+        saveState();
+        render();
+
+        const pool = activeCase.pool;
+        const winIndex = 28;
+        const winningItem = pickWeightedDrop(pool);
+        const track = document.getElementById('case-track');
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0px)';
+
+        let html = '';
+        for (let i = 0; i < 35; i++) {
+            const item = (i === winIndex) ? winningItem : pickWeightedDrop(pool);
+            html += '<div class="case-slot r-' + item.rarity + '"><div style="font-size:24px;">' + item.icon + '</div><div style="font-size:10px; font-weight:700;">' + itemName(item) + '</div><small style="color:#ffa502; font-size:10px;">$' + item.value + '</small></div>';
+        }
+        track.innerHTML = html;
+
+        setTimeout(function() {
+            track.style.transition = 'transform 3.5s cubic-bezier(0.1, 0.85, 0.2, 1)';
+            track.style.transform = 'translateX(-' + ((winIndex * 120) + 55) + 'px)';
+        }, 50);
+
+        setTimeout(function() {
+            isSpinning = false;
+            const cleanItem = { name: winningItem.name, nameRu: winningItem.nameRu, value: winningItem.value, icon: winningItem.icon, rarity: winningItem.rarity };
+            inventory.unshift(Object.assign({}, cleanItem, { uid: 'win_' + Date.now(), isWon: true }));
+            addHistory(winningItem.value >= activeCase.cost, itemName(winningItem));
+            document.getElementById('result-msg').innerHTML = '<span style="color:#2ed573;">' + t('msgUnboxed') + winningItem.icon + ' ' + itemName(winningItem) + ' ($' + winningItem.value + ')!</span>';
+            saveState();
+            render();
+        }, 3650);
+    }
+    let crashPhase = 'BETTING';
+    let crashTimer = 5.0;
+    let crashMult = 1.00;
+    let crashTargetPoint = 2.00;
+    let myCrashStake = 0;
+    let queuedCrashStake = 0;
+    let pastCrashMults = [1.84, 3.12, 1.05, 6.40, 2.15];
+
+    let starX = 0;
+    let starY = 0;
+    let lastPlanetTier = 0;
+    let planetActive = false;
+    let planetProgress = 0;
+    const PLANETS = ["🌕", "🌍", "🪐", "☄️", "☀️", "🌌"];
+
+    function setAutoStop(val) {
+        const inp = document.getElementById('crash-autostop-input');
+        inp.value = val > 0 ? val.toFixed(2) : '';
+    }
+
+    function getPrizeForCrashValue(val) {
+        let best = TARGETS.at(0);
+        for (let i = 0; i < TARGETS.length; i++) {
+            if (TARGETS.at(i).value <= val) best = TARGETS.at(i);
+        }
+        return best;
+    }
+
+    function executeCrashCashout(multUsed, isAuto) {
+        if (myCrashStake <= 0) return;
+        const finalVal = Math.floor(myCrashStake * multUsed);
+        const wonPrize = getPrizeForCrashValue(finalVal);
+        inventory.unshift(Object.assign({}, wonPrize, { uid: 'win_' + Date.now(), isWon: true }));
+        addHistory(true, multUsed.toFixed(2) + 'x → ' + itemName(wonPrize));
+        const prefix = isAuto ? t('msgAutoStop') : t('msgCashedOut');
+        document.getElementById('result-msg').innerHTML = '<span style="color:#2ed573;">' + prefix + multUsed.toFixed(2) + 'x' + t('msgWonWord') + wonPrize.icon + ' ' + itemName(wonPrize) + '!</span>';
+        myCrashStake = 0;
+        saveState();
+        render();
+        updateCrashUI();
+    }
+
+    function handleCrashAction() {
+        if (crashPhase === 'FLYING' && myCrashStake > 0) {
+            executeCrashCashout(crashMult, false);
+            return;
+        }
+        const itemStake = inventory.filter(function(i) { return selectedUids.includes(i.uid); }).reduce(function(s, i) { return s + i.value; }, 0);
+        if (queuedCrashStake === 0 && itemStake > 0) {
+            inventory = inventory.filter(function(i) { return !selectedUids.includes(i.uid); });
+            selectedUids = [];
+            queuedCrashStake = itemStake;
+            document.getElementById('result-msg').innerHTML = '<span style="color:#ffa502;">' + t('msgStaked') + itemStake + '</span>';
+            saveState();
+            render();
+            updateCrashUI();
+        }
+    }
+
+    function updateCrashUI() {
+        const btn = document.getElementById('crash-action-btn');
+        const prizeIcon = document.getElementById('crash-prize-icon');
+        const prizeName = document.getElementById('crash-prize-name');
+        const liveWinEl = document.getElementById('crash-live-win');
+        const autoVal = parseFloat(document.getElementById('crash-autostop-input').value) || 0;
+        const selectedItemVal = inventory.filter(function(i) { return selectedUids.includes(i.uid); }).reduce(function(s, i) { return s + i.value; }, 0);
+
+        document.getElementById('crash-stake-val').innerText = '$' + selectedItemVal;
+        document.getElementById('crash-stake-cnt').innerText = selectedUids.length > 0 ? (selectedUids.length + ' ' + t('itemsSel')) : t('selectBelow');
+
+        if (crashPhase === 'FLYING' && myCrashStake > 0) {
+            const curVal = Math.floor(myCrashStake * crashMult);
+            const curPrize = getPrizeForCrashValue(curVal);
+            btn.disabled = false;
+            btn.classList.add('btn-cashout');
+            btn.innerText = t('claim') + ' ' + itemName(curPrize).toUpperCase();
+            prizeIcon.innerText = curPrize.icon;
+            prizeName.innerText = itemName(curPrize) + ' ($' + curPrize.value + ')';
+            liveWinEl.innerText = autoVal >= 1.01 ? (t('autoStopAt') + ' ' + autoVal.toFixed(2) + 'x') : (t('rocketVal') + ' $' + curVal);
+        } else if (queuedCrashStake > 0) {
+            btn.disabled = true;
+            btn.classList.remove('btn-cashout');
+            btn.innerText = t('itemsLocked') + ' ($' + queuedCrashStake + ')';
+            prizeIcon.innerText = '🚀';
+            prizeName.innerText = '$' + queuedCrashStake;
+            liveWinEl.innerText = autoVal >= 1.01 ? (t('autoStopAt') + ' ' + autoVal.toFixed(2) + 'x') : t('launchingSoon');
+        } else {
+            btn.disabled = (selectedItemVal <= 0);
+            btn.classList.remove('btn-cashout');
+            btn.innerText = (crashPhase === 'BETTING') ? t('stakeNow') : t('stakeNext');
+            prizeIcon.innerText = '📦';
+            prizeName.innerText = selectedItemVal > 0 ? ('$' + selectedItemVal) : '';
+            liveWinEl.innerText = t('higherMult');
+        }
+
+        document.getElementById('crash-past-mults').innerHTML = pastCrashMults.map(function(m) {
+            const col = m >= 2.0 ? '#2ed573' : '#ff4757';
+            return '<span class="c-badge" style="color:' + col + ';">' + m.toFixed(2) + 'x</span>';
+        }).join('');
+    }
+    setInterval(function() {
+        const multEl = document.getElementById('crash-mult');
+        const statusEl = document.getElementById('crash-status');
+        const rocketEl = document.getElementById('crash-rocket');
+        const starsEl = document.getElementById('crash-stars');
+        const planetEl = document.getElementById('crash-planet');
+
+        if (crashPhase === 'BETTING') {
+            crashTimer -= 0.1;
+            multEl.style.color = '#fff';
+            multEl.innerText = Math.max(0, crashTimer).toFixed(1) + 's';
+            statusEl.innerText = t('prepLaunch');
+            rocketEl.innerText = '🚀';
+            rocketEl.style.transform = 'rotate(0deg)';
+            planetEl.style.display = 'none';
+            lastPlanetTier = 0;
+            planetActive = false;
+
+            starX -= 0.8;
+            starY += 0.8;
+            starsEl.style.backgroundPosition = starX + 'px ' + starY + 'px';
+
+            if (crashTimer <= 0) {
+                crashPhase = 'FLYING';
+                crashMult = 1.00;
+                myCrashStake = queuedCrashStake;
+                queuedCrashStake = 0;
+                const r = Math.random();
+                crashTargetPoint = r < 0.06 ? 1.00 : Math.max(1.05, Math.min(30.0, (0.95 / (1 - r))));
+            }
+        } else if (crashPhase === 'FLYING') {
+            crashMult += 0.015 + (crashMult * 0.012);
+            const autoVal = parseFloat(document.getElementById('crash-autostop-input').value) || 0;
+            if (myCrashStake > 0 && autoVal >= 1.01 && crashMult >= autoVal && autoVal <= crashTargetPoint) {
+                executeCrashCashout(autoVal, true);
+            }
+
+            if (crashMult >= crashTargetPoint) {
+                crashPhase = 'CRASHED';
+                crashTimer = 3.0;
+                pastCrashMults.unshift(crashTargetPoint);
+                if (pastCrashMults.length > 6) pastCrashMults.pop();
+                if (myCrashStake > 0) {
+                    addHistory(false, '💥 ' + crashTargetPoint.toFixed(2) + 'x (-$' + myCrashStake + ')');
+                    myCrashStake = 0;
+                }
+            } else {
+                multEl.style.color = '#2ed573';
+                multEl.innerText = crashMult.toFixed(2) + 'x';
+                statusEl.innerText = t('inFlight');
+
+                const shakeX = (Math.random() - 0.5) * 3;
+                const shakeY = (Math.random() - 0.5) * 3;
+                rocketEl.style.transform = 'translate(' + shakeX + 'px, ' + shakeY + 'px) rotate(0deg)';
+
+                const starSpeed = 6 + Math.min(20, crashMult * 1.6);
+                starX -= starSpeed;
+                starY += starSpeed;
+                starsEl.style.backgroundPosition = starX + 'px ' + starY + 'px';
+
+                const currentTier = Math.floor(crashMult / 5);
+                if (currentTier > lastPlanetTier) {
+                    lastPlanetTier = currentTier;
+                    planetActive = true;
+                    planetProgress = 0;
+                    planetEl.innerText = PLANETS[(currentTier - 1) % PLANETS.length];
+                    planetEl.style.display = 'block';
+                }
+
+                if (planetActive) {
+                    planetProgress += 0.03;
+                    const px = planetProgress * 540;
+                    const py = planetProgress * 320;
+                    planetEl.style.transform = 'translate(-' + px + 'px, ' + py + 'px)';
+                    if (planetProgress >= 1.1) {
+                        planetActive = false;
+                        planetEl.style.display = 'none';
+                    }
+                }
+            }
+        } else if (crashPhase === 'CRASHED') {
+            crashTimer -= 0.1;
+            multEl.style.color = '#ff4757';
+            multEl.innerText = '💥 ' + crashTargetPoint.toFixed(2) + 'x';
+            statusEl.innerText = t('crashedNext') + ' ' + Math.max(0, crashTimer).toFixed(1) + 's';
+            rocketEl.innerText = '💥';
+
+            if (crashTimer <= 0) {
+                crashPhase = 'BETTING';
+                crashTimer = 5.0;
+            }
+        }
+        updateCrashUI();
+        updateCaseUI();
+    }, 100);
+
+    applyStaticTranslations();
+    if (inventory.length === 0 && balance === 250) {
+        resetDemo();
+    } else {
+        render();
+    }
+    renderCaseStore();
+</script>
+</body>
+</html>
