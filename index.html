@@ -216,6 +216,21 @@
         .choice-name { font-size: 6px; font-weight: bold; line-height: 1.15; }
         .choice-val { font-size: 7px; font-weight: bold; color: #ffaa00; }
         .choice-empty { color: #5c769e; font-size: 8px; font-weight: bold; text-shadow: 1px 1px 0 #060a12; }
+        .choice-modes { display: flex; gap: 6px; justify-content: center; margin: 2px 0 8px; flex-wrap: wrap; }
+        .choice-mode { background: #0b1220; color: #8fb3ff; border: 2px solid #2c3d5c; box-shadow: inset -1px -1px 0 #060a12, inset 1px 1px 0 #22304a; font-family: inherit; font-size: 7px; font-weight: bold; padding: 5px 8px; cursor: pointer; text-shadow: 1px 1px 0 #000; }
+        .choice-mode:hover { border-color: #70a1ff; color: #fff; }
+        .choice-mode.active { background: linear-gradient(180deg, #1b3a6b, #0e2346); color: #fff; border-color: #70a1ff; box-shadow: inset -1px -1px 0 #060a12, inset 1px 1px 0 #4a7ad0; }
+        .choice-mode:disabled { opacity: 0.5; cursor: not-allowed; }
+        .choice-odds { margin-top: 8px; font-size: 7px; font-weight: bold; color: #8fb3ff; text-shadow: 1px 1px 0 #000; min-height: 10px; }
+        .choice-odds .jackpot-hint { color: #ffd700; }
+        .choice-grid.n2 { display: grid; grid-template-columns: repeat(2, 106px); justify-content: center; }
+        .choice-grid.n4 { display: grid; grid-template-columns: repeat(2, 106px); justify-content: center; }
+        .choice-grid.n6 { display: grid; grid-template-columns: repeat(3, 92px); justify-content: center; }
+        .choice-grid.n6 .choice-card { width: 92px; height: 122px; }
+        .choice-grid.n6 .choice-mark { font-size: 34px; }
+        .choice-grid.n6 .choice-name { font-size: 5.5px; }
+        .choice-card.jackpot { border-color: #ffd700; background: #1a1606; box-shadow: inset 2px 2px 0 #7a5f00, inset -2px -2px 0 #1a1200, 3px 3px 0 #060a12, 0 0 14px rgba(255,215,0,0.6); }
+        .choice-card.jackpot .choice-name, .choice-card.jackpot .choice-val { color: #ffd700; }
 
         /* Dice layout */
         #view-dice .panel-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -229,6 +244,12 @@
             .btn-main { font-size: 8px; padding: 8px 16px; }
             .wheel-wrapper { width: 140px; height: 140px; }
             .wheel-center { width: 60px; height: 60px; }
+            .choice-grid.n2, .choice-grid.n4 { grid-template-columns: repeat(2, 96px); }
+            .choice-grid.n2 .choice-card, .choice-grid.n4 .choice-card { width: 96px; height: 128px; }
+            .choice-grid.n6 { grid-template-columns: repeat(3, 82px); }
+            .choice-grid.n6 .choice-card { width: 82px; height: 110px; }
+            .choice-mark { font-size: 36px; }
+            .choice-grid.n6 .choice-mark { font-size: 28px; }
         }
     </style>
 </head>
@@ -238,7 +259,7 @@
     <div class="panel">
         <div class="panel-inner">
             <div class="topbar">
-                <div class="brand" id="brand-trigger" onclick="handleSecretTap()">⬛ <span id="lbl-brand">MC WINTER CASINO</span> <span class="badge">❄️ v19.0</span></div>
+                <div class="brand" id="brand-trigger" onclick="handleSecretTap()">⬛ <span id="lbl-brand">MC WINTER CASINO</span> <span class="badge">❄️ v20.4</span></div>
                 <div class="nav-tabs">
                     <button class="tab-btn active" id="tab-upgrader" onclick="switchMode('upgrader')">⛏️ <span id="lbl-tab-upg">UPGRADER</span></button>
                     <button class="tab-btn" id="tab-crash" onclick="switchMode('crash')"><span class="live-dot"></span>🎅 <span id="lbl-tab-crash">CRASH</span></button>
@@ -368,7 +389,9 @@
                         </div>
                         <div class="box" style="flex: 1; min-width: 240px; text-align: center;">
                             <div class="box-label" id="lbl-choice-prompt">PICK A CARD!</div>
-                            <div class="choice-grid" id="choice-grid"></div>
+                            <div class="choice-modes" id="choice-modes"></div>
+                            <div class="choice-grid n2" id="choice-grid"></div>
+                            <div class="choice-odds" id="choice-odds"></div>
                         </div>
                         <div class="box" style="min-width: 150px;">
                             <div class="box-label" id="lbl-choice-profit">SESSION PROFIT</div>
@@ -517,7 +540,10 @@
             tabChoice: "CHOICE", choiceEntry: "ENTRY FEE", choicePlay: "PLAY", choiceAgain: "PLAY AGAIN",
             choicePick: "PICK A CARD!", choiceWon: "GOOD PICK! GOT", choiceLost: "BAD PICK! GOT",
             choiceIdle: "PRESS PLAY TO GET YOUR CHOICES", choiceProfit: "SESSION PROFIT", choiceSub: "PAY TO GET YOUR CHOICES",
-            choiceWins: "WINS", choiceLosses: "LOSSES", choiceNoCash: "NOT ENOUGH BALANCE FOR $500 ENTRY!"
+            choiceWins: "WINS", choiceLosses: "LOSSES", choiceNoCash: "NOT ENOUGH BALANCE FOR $500 ENTRY!",
+            choiceMode2: "2 CARDS", choiceMode4: "4 CARDS", choiceMode6: "6 CARDS",
+            choiceOdds: "WIN CHANCE", choiceJackpotHint: "JACKPOT POSSIBLE", choiceJackpotWon: "JACKPOT!!! YOU GOT",
+            choiceJackpot: "JACKPOT"
         },
         ru: {
             brand: "МС ЗИМНЕЕ КАЗИНО", tabUpg: "АПГРЕЙД", tabCrash: "КРАШ", tabCases: "КЕЙСЫ", tabDice: "КУБИК", bal: "БАЛ:",
@@ -550,7 +576,10 @@
             tabChoice: "ВЫБОР", choiceEntry: "ВЗНОС", choicePlay: "ИГРАТЬ", choiceAgain: "ИГРАТЬ СНОВА",
             choicePick: "ВЫБЕРИ КАРТУ!", choiceWon: "УДАЧА! ПОЛУЧЕНО", choiceLost: "НЕУДАЧА! ПОЛУЧЕНО",
             choiceIdle: "НАЖМИ ИГРАТЬ, ЧТОБЫ ПОЛУЧИТЬ ВЫБОР", choiceProfit: "ПРИБЫЛЬ ЗА СЕССИЮ", choiceSub: "ЗАПЛАТИ, ЧТОБЫ ПОЛУЧИТЬ ВЫБОР",
-            choiceWins: "ПОБЕД", choiceLosses: "ПОРАЖЕНИЙ", choiceNoCash: "НЕ ХВАТАЕТ БАЛАНСА ДЛЯ ВЗНОСА $500!"
+            choiceWins: "ПОБЕД", choiceLosses: "ПОРАЖЕНИЙ", choiceNoCash: "НЕ ХВАТАЕТ БАЛАНСА ДЛЯ ВЗНОСА $500!",
+            choiceMode2: "2 КАРТЫ", choiceMode4: "4 КАРТЫ", choiceMode6: "6 КАРТ",
+            choiceOdds: "ШАНС ВЫИГРЫША", choiceJackpotHint: "ВОЗМОЖЕН ДЖЕКПОТ", choiceJackpotWon: "ДЖЕКПОТ!!! ВЫ ПОЛУЧИЛИ",
+            choiceJackpot: "ДЖЕКПОТ"
         },
         pl: {
             brand: "MC ZIMOWE KASYNO", tabUpg: "ULEPSZ", tabCrash: "CRASH", tabCases: "KEJSY", tabDice: "KOŚCI", bal: "STAN:",
@@ -583,7 +612,10 @@
             tabChoice: "WYBÓR", choiceEntry: "OPŁATA WSTĘPU", choicePlay: "GRAJ", choiceAgain: "GRAJ PONOWNIE",
             choicePick: "WYBIERZ KARTĘ!", choiceWon: "DOBRY WYBÓR! OTRZYMANO", choiceLost: "ZŁY WYBÓR! OTRZYMANO",
             choiceIdle: "NACIŚNIJ GRAJ, BY OTRZYMAĆ WYBÓR", choiceProfit: "ZYSK SESJI", choiceSub: "ZAPŁAĆ, BY OTRZYMAĆ WYBÓR",
-            choiceWins: "WYGRANE", choiceLosses: "PRZEGRANE", choiceNoCash: "ZA MAŁO ŚRODKÓW NA WSTĘP $500!"
+            choiceWins: "WYGRANE", choiceLosses: "PRZEGRANE", choiceNoCash: "ZA MAŁO ŚRODKÓW NA WSTĘP $500!",
+            choiceMode2: "2 KARTY", choiceMode4: "4 KARTY", choiceMode6: "6 KART",
+            choiceOdds: "SZANSA WYGRANEJ", choiceJackpotHint: "MOŻLIWY JACKPOT", choiceJackpotWon: "JACKPOT!!! OTRZYMANO",
+            choiceJackpot: "JACKPOT"
         }
     };
     const TARGETS = [
@@ -763,7 +795,107 @@
         { id: "ender_crystals", name: "Ender Crystals (16x)", nameRu: "Эндер-кристаллы (16x)", namePl: "Kryształy Endera (16x)", value: 6000, icon: "🔮", rarity: "mythic" },
         { id: "command_blocks", name: "Command Blocks (4x)", nameRu: "Командные блоки (4x)", namePl: "Bloki poleceń (4x)", value: 7000, icon: "🟧", rarity: "mythic" },
         { id: "barrier_block", name: "Barrier Block", nameRu: "Барьер", namePl: "Blok bariery", value: 8000, icon: "🚫", rarity: "mythic" },
-        { id: "structure_block", name: "Structure Block", nameRu: "Блок структуры", namePl: "Blok struktury", value: 9000, icon: "🟦", rarity: "mythic" }
+        { id: "structure_block", name: "Structure Block", nameRu: "Блок структуры", namePl: "Blok struktury", value: 9000, icon: "🟦", rarity: "mythic" },
+        { id: "stick", name: "Sticks (64x)", nameRu: "Палки (64x)", namePl: "Patyki (64x)", value: 12, icon: "🪵", rarity: "common" },
+        { id: "coal", name: "Coal (64x)", nameRu: "Уголь (64x)", namePl: "Węgiel (64x)", value: 14, icon: "⬛", rarity: "common" },
+        { id: "charcoal", name: "Charcoal (32x)", nameRu: "Древесный уголь (32x)", namePl: "Węgiel drzewny (32x)", value: 15, icon: "⬛", rarity: "common" },
+        { id: "wheat", name: "Wheat (32x)", nameRu: "Пшеница (32x)", namePl: "Pszenica (32x)", value: 18, icon: "🌾", rarity: "common" },
+        { id: "wheat_seeds", name: "Wheat Seeds (64x)", nameRu: "Семена пшеницы (64x)", namePl: "Nasiona pszenicy (64x)", value: 9, icon: "🌱", rarity: "common" },
+        { id: "egg", name: "Eggs (16x)", nameRu: "Яйца (16x)", namePl: "Jajka (16x)", value: 14, icon: "🥚", rarity: "common" },
+        { id: "snowball", name: "Snowballs (64x)", nameRu: "Снежки (64x)", namePl: "Śnieżki (64x)", value: 10, icon: "❄️", rarity: "common" },
+        { id: "sugar", name: "Sugar (32x)", nameRu: "Сахар (32x)", namePl: "Cukier (32x)", value: 12, icon: "🍬", rarity: "common" },
+        { id: "sugar_cane", name: "Sugar Cane (32x)", nameRu: "Тростник (32x)", namePl: "Trzcina cukrowa (32x)", value: 13, icon: "🎋", rarity: "common" },
+        { id: "cocoa_beans", name: "Cocoa Beans (32x)", nameRu: "Какао-бобы (32x)", namePl: "Ziarna kakao (32x)", value: 14, icon: "🫘", rarity: "common" },
+        { id: "ink_sac", name: "Ink Sacs (16x)", nameRu: "Чернильные мешочки (16x)", namePl: "Torebki z atramentem (16x)", value: 15, icon: "🖤", rarity: "common" },
+        { id: "glowstone_dust", name: "Glowstone Dust (32x)", nameRu: "Светопыль (32x)", namePl: "Pył blasku (32x)", value: 18, icon: "✨", rarity: "common" },
+        { id: "bone_meal", name: "Bone Meal (32x)", nameRu: "Костная мука (32x)", namePl: "Mączka kostna (32x)", value: 16, icon: "🦴", rarity: "common" },
+        { id: "leather", name: "Leather (24x)", nameRu: "Кожа (24x)", namePl: "Skóra (24x)", value: 20, icon: "🟫", rarity: "common" },
+        { id: "rabbit_hide", name: "Rabbit Hide (12x)", nameRu: "Кроличья шкура (12x)", namePl: "Królicza skóra (12x)", value: 18, icon: "🟫", rarity: "common" },
+        { id: "carrot", name: "Carrots (16x)", nameRu: "Морковь (16x)", namePl: "Marchewki (16x)", value: 18, icon: "🥕", rarity: "common" },
+        { id: "potato", name: "Potatoes (16x)", nameRu: "Картофель (16x)", namePl: "Ziemniaki (16x)", value: 17, icon: "🥔", rarity: "common" },
+        { id: "beetroot", name: "Beetroots (16x)", nameRu: "Свёкла (16x)", namePl: "Buraki (16x)", value: 16, icon: "🍠", rarity: "common" },
+        { id: "beef", name: "Raw Beef (16x)", nameRu: "Сырая говядина (16x)", namePl: "Surowa wołowina (16x)", value: 20, icon: "🥩", rarity: "common" },
+        { id: "porkchop", name: "Raw Porkchops (16x)", nameRu: "Сырая свинина (16x)", namePl: "Surowa wieprzowina (16x)", value: 20, icon: "🥩", rarity: "common" },
+        { id: "chicken", name: "Raw Chicken (16x)", nameRu: "Сырая курица (16x)", namePl: "Surowy kurczak (16x)", value: 18, icon: "🍗", rarity: "common" },
+        { id: "mutton", name: "Raw Mutton (16x)", nameRu: "Сырая баранина (16x)", namePl: "Surowa baranina (16x)", value: 19, icon: "🍖", rarity: "common" },
+        { id: "rabbit", name: "Raw Rabbit (16x)", nameRu: "Сырая крольчатина (16x)", namePl: "Surowy królik (16x)", value: 19, icon: "🐇", rarity: "common" },
+        { id: "cod", name: "Raw Cod (16x)", nameRu: "Сырая треска (16x)", namePl: "Surowy dorsz (16x)", value: 17, icon: "🐟", rarity: "common" },
+        { id: "salmon", name: "Raw Salmon (16x)", nameRu: "Сырой лосось (16x)", namePl: "Surowy łosoś (16x)", value: 18, icon: "🐟", rarity: "common" },
+        { id: "melon_slice", name: "Melon Slices (16x)", nameRu: "Ломтики арбуза (16x)", namePl: "Plastry melona (16x)", value: 16, icon: "🍉", rarity: "common" },
+        { id: "sweet_berries", name: "Sweet Berries (32x)", nameRu: "Сладкие ягоды (32x)", namePl: "Słodkie jagody (32x)", value: 18, icon: "🫐", rarity: "common" },
+        { id: "seagrass", name: "Seagrass (32x)", nameRu: "Морская трава (32x)", namePl: "Trawa morska (32x)", value: 40, icon: "🌿", rarity: "common" },
+        { id: "wooden_axe", name: "Wooden Axes (8x)", nameRu: "Деревянные топоры (8x)", namePl: "Drewniane topory (8x)", value: 38, icon: "🪓", rarity: "common" },
+        { id: "stone_pickaxe", name: "Stone Pickaxes (8x)", nameRu: "Каменные кирки (8x)", namePl: "Kamienne kilofy (8x)", value: 75, icon: "⛏️", rarity: "common" },
+        { id: "iron_nugget", name: "Iron Nuggets (32x)", nameRu: "Железные самородки (32x)", namePl: "Bryłki żelaza (32x)", value: 110, icon: "⚙️", rarity: "uncommon" },
+        { id: "gold_nugget", name: "Gold Nuggets (32x)", nameRu: "Золотые самородки (32x)", namePl: "Bryłki złota (32x)", value: 125, icon: "✨", rarity: "uncommon" },
+        { id: "copper_nugget", name: "Copper Nuggets (32x)", nameRu: "Медные самородки (32x)", namePl: "Bryłki miedzi (32x)", value: 100, icon: "🟠", rarity: "uncommon" },
+        { id: "raw_iron", name: "Raw Iron (16x)", nameRu: "Сырое железо (16x)", namePl: "Surowa ruda żelaza (16x)", value: 130, icon: "🪨", rarity: "uncommon" },
+        { id: "raw_gold", name: "Raw Gold (16x)", nameRu: "Сырое золото (16x)", namePl: "Surowa ruda złota (16x)", value: 145, icon: "🪙", rarity: "uncommon" },
+        { id: "raw_copper", name: "Raw Copper (16x)", nameRu: "Сырая медь (16x)", namePl: "Surowa ruda miedzi (16x)", value: 115, icon: "🟠", rarity: "uncommon" },
+        { id: "prismarine_shard", name: "Prismarine Shards (16x)", nameRu: "Призмариновые осколки (16x)", namePl: "Odłamki pryzmarynu (16x)", value: 130, icon: "🔷", rarity: "uncommon" },
+        { id: "prismarine_crystals", name: "Prismarine Crystals (8x)", nameRu: "Призмариновые кристаллы (8x)", namePl: "Kryształy pryzmarynu (8x)", value: 165, icon: "💠", rarity: "uncommon" },
+        { id: "magma_cream", name: "Magma Cream (8x)", nameRu: "Магмовая слизь (8x)", namePl: "Magmowy krem (8x)", value: 120, icon: "🟠", rarity: "uncommon" },
+        { id: "fermented_spider_eye", name: "Fermented Spider Eyes (8x)", nameRu: "Маринованные паучьи глаза (8x)", namePl: "Sfermentowane oczy pająka (8x)", value: 105, icon: "🕷️", rarity: "uncommon" },
+        { id: "turtle_scute", name: "Turtle Scutes (6x)", nameRu: "Черепашьи щитки (6x)", namePl: "Tarczki żółwia (6x)", value: 185, icon: "🐢", rarity: "uncommon" },
+        { id: "armadillo_scute", name: "Armadillo Scutes (6x)", nameRu: "Щитки броненосца (6x)", namePl: "Tarczki pancernika (6x)", value: 175, icon: "🦔", rarity: "uncommon" },
+        { id: "resin_clump", name: "Resin Clumps (8x)", nameRu: "Сгустки смолы (8x)", namePl: "Grudki żywicy (8x)", value: 120, icon: "🟠", rarity: "uncommon" },
+        { id: "resin_brick", name: "Resin Bricks (8x)", nameRu: "Смоляные кирпичи (8x)", namePl: "Cegły z żywicy (8x)", value: 150, icon: "🧱", rarity: "uncommon" },
+        { id: "honeycomb", name: "Honeycomb (8x)", nameRu: "Пчелиные соты (8x)", namePl: "Plastry miodu (8x)", value: 140, icon: "🍯", rarity: "uncommon" },
+        { id: "glass_bottle", name: "Glass Bottles (16x)", nameRu: "Стеклянные бутылочки (16x)", namePl: "Szklane butelki (16x)", value: 105, icon: "🍾", rarity: "uncommon" },
+        { id: "book", name: "Books (8x)", nameRu: "Книги (8x)", namePl: "Książki (8x)", value: 120, icon: "📖", rarity: "uncommon" },
+        { id: "written_book", name: "Written Books (4x)", nameRu: "Написанные книги (4x)", namePl: "Zapisane księgi (4x)", value: 145, icon: "📕", rarity: "uncommon" },
+        { id: "firework_rocket", name: "Firework Rockets (16x)", nameRu: "Фейерверки (16x)", namePl: "Fajerwerki (16x)", value: 130, icon: "🎆", rarity: "uncommon" },
+        { id: "firework_star", name: "Firework Stars (8x)", nameRu: "Звёзды фейерверка (8x)", namePl: "Gwiazdy fajerwerków (8x)", value: 155, icon: "✨", rarity: "uncommon" },
+        { id: "copper_chain", name: "Copper Chains (8x)", nameRu: "Медные цепи (8x)", namePl: "Miedziane łańcuchy (8x)", value: 110, icon: "⛓️", rarity: "uncommon" },
+        { id: "iron_chain", name: "Iron Chains (8x)", nameRu: "Железные цепи (8x)", namePl: "Żelazne łańcuchy (8x)", value: 120, icon: "⛓️", rarity: "uncommon" },
+        { id: "pointed_dripstone", name: "Pointed Dripstone (8x)", nameRu: "Капельник (8x)", namePl: "Spiczasty naciek (8x)", value: 100, icon: "🪨", rarity: "uncommon" },
+        { id: "tuff", name: "Tuff (32x)", nameRu: "Туф (32x)", namePl: "Tuf (32x)", value: 120, icon: "⬜", rarity: "uncommon" },
+        { id: "calcite", name: "Calcite (32x)", nameRu: "Кальцит (32x)", namePl: "Kalcyt (32x)", value: 140, icon: "⬜", rarity: "uncommon" },
+        { id: "amethyst_cluster", name: "Amethyst Clusters (4x)", nameRu: "Кристаллы аметиста (4x)", namePl: "Klastry ametystu (4x)", value: 200, icon: "🟣", rarity: "uncommon" },
+        { id: "heart_of_the_sea", name: "Heart of the Sea (2x)", nameRu: "Сердце моря (2x)", namePl: "Serce morza (2x)", value: 240, icon: "💙", rarity: "uncommon" },
+        { id: "echo_shard", name: "Echo Shards (2x)", nameRu: "Эхо-осколки (2x)", namePl: "Fragmenty echa (2x)", value: 230, icon: "🟦", rarity: "uncommon" },
+        { id: "iron_axe", name: "Iron Axes (2x)", nameRu: "Железные топоры (2x)", namePl: "Żelazne topory (2x)", value: 360, icon: "🪓", rarity: "rare" },
+        { id: "iron_sword", name: "Iron Swords (2x)", nameRu: "Железные мечи (2x)", namePl: "Żelazne miecze (2x)", value: 420, icon: "🗡️", rarity: "rare" },
+        { id: "copper_axe", name: "Copper Axes (4x)", nameRu: "Медные топоры (4x)", namePl: "Miedziane topory (4x)", value: 330, icon: "🪓", rarity: "rare" },
+        { id: "copper_pickaxe", name: "Copper Pickaxes (4x)", nameRu: "Медные кирки (4x)", namePl: "Miedziane kilofy (4x)", value: 320, icon: "⛏️", rarity: "rare" },
+        { id: "copper_sword", name: "Copper Swords (4x)", nameRu: "Медные мечи (4x)", namePl: "Miedziane miecze (4x)", value: 360, icon: "🗡️", rarity: "rare" },
+        { id: "copper_helmet", name: "Copper Helmet", nameRu: "Медный шлем", namePl: "Miedziany hełm", value: 340, icon: "🪖", rarity: "rare" },
+        { id: "copper_chestplate", name: "Copper Chestplate", nameRu: "Медный нагрудник", namePl: "Miedziany napierśnik", value: 390, icon: "🥋", rarity: "rare" },
+        { id: "golden_axe", name: "Golden Axes (2x)", nameRu: "Золотые топоры (2x)", namePl: "Złote topory (2x)", value: 340, icon: "🪓", rarity: "rare" },
+        { id: "golden_helmet", name: "Golden Helmet", nameRu: "Золотой шлем", namePl: "Złoty hełm", value: 380, icon: "🪖", rarity: "rare" },
+        { id: "chainmail_boots", name: "Chainmail Boots", nameRu: "Кольчужные ботинки", namePl: "Kolczaste buty", value: 300, icon: "🥾", rarity: "rare" },
+        { id: "chainmail_leggings", name: "Chainmail Leggings", nameRu: "Кольчужные штаны", namePl: "Kolczaste nogawice", value: 320, icon: "👖", rarity: "rare" },
+        { id: "iron_horse_armor", name: "Iron Horse Armor", nameRu: "Железная броня для лошади", namePl: "Żelazna zbroja dla konia", value: 350, icon: "🐎", rarity: "rare" },
+        { id: "golden_horse_armor", name: "Golden Horse Armor", nameRu: "Золотая броня для лошади", namePl: "Złota zbroja dla konia", value: 450, icon: "🐎", rarity: "rare" },
+        { id: "diamond_horse_armor", name: "Diamond Horse Armor", nameRu: "Алмазная броня для лошади", namePl: "Diamentowa zbroja dla konia", value: 750, icon: "🐎", rarity: "rare" },
+        { id: "wolf_armor", name: "Wolf Armor", nameRu: "Броня для волка", namePl: "Zbroja dla wilka", value: 520, icon: "🐺", rarity: "rare" },
+        { id: "bell", name: "Bells (2x)", nameRu: "Колокола (2x)", namePl: "Dzwony (2x)", value: 260, icon: "🔔", rarity: "rare" },
+        { id: "hopper", name: "Hoppers (4x)", nameRu: "Воронки (4x)", namePl: "Lejki (4x)", value: 300, icon: "⬇️", rarity: "rare" },
+        { id: "knowledge_book", name: "Knowledge Books (2x)", nameRu: "Книги знаний (2x)", namePl: "Księgi wiedzy (2x)", value: 300, icon: "📘", rarity: "rare" },
+        { id: "recovery_compass", name: "Recovery Compass", nameRu: "Компас возврата", namePl: "Kompas powrotu", value: 600, icon: "🧭", rarity: "rare" },
+        { id: "lodestone", name: "Lodestones (2x)", nameRu: "Магнитные камни (2x)", namePl: "Kamienie magnetytu (2x)", value: 400, icon: "🧲", rarity: "rare" },
+        { id: "respawn_anchor", name: "Respawn Anchors (2x)", nameRu: "Якоря возрождения (2x)", namePl: "Kotwice odrodzenia (2x)", value: 550, icon: "⚓", rarity: "rare" },
+        { id: "crying_obsidian", name: "Crying Obsidian (16x)", nameRu: "Плачущий обсидиан (16x)", namePl: "Płaczący obsydian (16x)", value: 480, icon: "🟪", rarity: "rare" },
+        { id: "diamond_sword", name: "Diamond Swords (2x)", nameRu: "Алмазные мечи (2x)", namePl: "Diamentowe miecze (2x)", value: 900, icon: "🗡️", rarity: "epic" },
+        { id: "broken_elytra", name: "Broken Elytra", nameRu: "Сломанные элитры", namePl: "Zepsute elytry", value: 820, icon: "🪽", rarity: "epic" },
+        { id: "end_portal_frame", name: "End Portal Frames (2x)", nameRu: "Рамки портала Энда (2x)", namePl: "Ramy portalu Endu (2x)", value: 900, icon: "🟪", rarity: "epic" },
+        { id: "sculk_catalyst", name: "Sculk Catalysts (2x)", nameRu: "Скалк-катализаторы (2x)", namePl: "Katalizatory sculk (2x)", value: 1040, icon: "🟦", rarity: "epic" },
+        { id: "budding_amethyst", name: "Budding Amethyst (2x)", nameRu: "Растущий аметист (2x)", namePl: "Krystalizujący ametyst (2x)", value: 1400, icon: "🟣", rarity: "epic" },
+        { id: "respawn_anchor_x4", name: "Respawn Anchors (4x)", nameRu: "Якоря возрождения (4x)", namePl: "Kotwice odrodzenia (4x)", value: 1100, icon: "⚓", rarity: "epic" },
+        { id: "sniffer_egg", name: "Sniffer Eggs (4x)", nameRu: "Яйца нюхача (4x)", namePl: "Jaja węszyciela (4x)", value: 1280, icon: "🥚", rarity: "epic" },
+        { id: "wolf_armor_x4", name: "Wolf Armor (4x)", nameRu: "Броня для волка (4x)", namePl: "Zbroja dla wilka (4x)", value: 2080, icon: "🐺", rarity: "epic" },
+        { id: "diamond_horse_armor_x2", name: "Diamond Horse Armor (2x)", nameRu: "Алмазная броня для лошади (2x)", namePl: "Diamentowa zbroja dla konia (2x)", value: 1500, icon: "🐎", rarity: "epic" },
+        { id: "sculk_sensor", name: "Sculk Sensors (4x)", nameRu: "Скалк-датчики (4x)", namePl: "Czujniki sculk (4x)", value: 1520, icon: "🟦", rarity: "epic" },
+        { id: "disc_fragment_5", name: "Disc Fragments (8x)", nameRu: "Фрагменты пластинки (8x)", namePl: "Fragmenty płyty (8x)", value: 2320, icon: "💿", rarity: "epic" },
+        { id: "knowledge_book_x4", name: "Knowledge Books (4x)", nameRu: "Книги знаний (4x)", namePl: "Księgi wiedzy (4x)", value: 1200, icon: "📘", rarity: "epic" },
+        { id: "recovery_compass_x6", name: "Recovery Compasses (6x)", nameRu: "Компасы возврата (6x)", namePl: "Kompasy powrotu (6x)", value: 3600, icon: "🧭", rarity: "legendary" },
+        { id: "end_portal_frame_x8", name: "End Portal Frames (8x)", nameRu: "Рамки портала Энда (8x)", namePl: "Ramy portalu Endu (8x)", value: 3600, icon: "🟪", rarity: "legendary" },
+        { id: "sculk_catalyst_x8", name: "Sculk Catalysts (8x)", nameRu: "Скалк-катализаторы (8x)", namePl: "Katalizatory sculk (8x)", value: 4160, icon: "🟦", rarity: "legendary" },
+        { id: "budding_amethyst_x8", name: "Budding Amethyst (8x)", nameRu: "Растущий аметист (8x)", namePl: "Krystalizujący ametyst (8x)", value: 5600, icon: "🟣", rarity: "legendary" },
+        { id: "diamond_horse_armor_x6", name: "Diamond Horse Armor (6x)", nameRu: "Алмазная броня для лошади (6x)", namePl: "Diamentowa zbroja dla konia (6x)", value: 4500, icon: "🐎", rarity: "legendary" },
+        { id: "wolf_armor_x10", name: "Wolf Armor (10x)", nameRu: "Броня для волка (10x)", namePl: "Zbroja dla wilka (10x)", value: 5200, icon: "🐺", rarity: "legendary" },
+        { id: "diamond_sword_x16", name: "Diamond Swords (16x)", nameRu: "Алмазные мечи (16x)", namePl: "Diamentowe miecze (16x)", value: 14400, icon: "🗡️", rarity: "mythic" },
+        { id: "budding_amethyst_x16", name: "Budding Amethyst (16x)", nameRu: "Растущий аметист (16x)", namePl: "Krystalizujący ametyst (16x)", value: 11200, icon: "🟣", rarity: "mythic" }
     ];
     const SAMPLE_JUNK = [
         { id: "dirt_block", name: "Dirt Block (64x)", nameRu: "Земля (64x)", value: 5, icon: "🟫", rarity: "common" },
@@ -1131,7 +1263,7 @@
         arrow_bundle: "textures/item/arrow.png",
         spectral_arrow: "textures/item/spectral_arrow.png",
         tipped_arrow: "textures/item/tipped_arrow_base.png",
-        shield: "textures/entity/shield_base.png",
+        shield: "textures/item/shield.png",
         book_quill: "textures/item/writable_book.png",
         basic_trident: "textures/item/trident.png",
         worn_elytra: "textures/item/elytra.png",
@@ -1206,6 +1338,107 @@
         pufferfish_bucket: "textures/item/pufferfish_bucket.png",
         wither_skull: "textures/item/skull_pottery_sherd.png",
         wither_skull_stack: "textures/item/skull_pottery_sherd.png"
+,
+        stick: "textures/item/stick.png",
+        coal: "textures/item/coal.png",
+        charcoal: "textures/item/charcoal.png",
+        wheat: "textures/item/wheat.png",
+        wheat_seeds: "textures/item/wheat_seeds.png",
+        egg: "textures/item/egg.png",
+        snowball: "textures/item/snowball.png",
+        sugar: "textures/item/sugar.png",
+        sugar_cane: "textures/item/sugar_cane.png",
+        cocoa_beans: "textures/item/cocoa_beans.png",
+        ink_sac: "textures/item/ink_sac.png",
+        glowstone_dust: "textures/item/glowstone_dust.png",
+        bone_meal: "textures/item/bone_meal.png",
+        leather: "textures/item/leather.png",
+        rabbit_hide: "textures/item/rabbit_hide.png",
+        carrot: "textures/item/carrot.png",
+        potato: "textures/item/potato.png",
+        beetroot: "textures/item/beetroot.png",
+        beef: "textures/item/beef.png",
+        porkchop: "textures/item/porkchop.png",
+        chicken: "textures/item/chicken.png",
+        mutton: "textures/item/mutton.png",
+        rabbit: "textures/item/rabbit.png",
+        cod: "textures/item/cod.png",
+        salmon: "textures/item/salmon.png",
+        melon_slice: "textures/item/melon_slice.png",
+        sweet_berries: "textures/item/sweet_berries.png",
+        seagrass: "textures/item/seagrass.png",
+        wooden_axe: "textures/item/wooden_axe.png",
+        stone_pickaxe: "textures/item/stone_pickaxe.png",
+        iron_nugget: "textures/item/iron_nugget.png",
+        gold_nugget: "textures/item/gold_nugget.png",
+        copper_nugget: "textures/item/copper_nugget.png",
+        raw_iron: "textures/item/raw_iron.png",
+        raw_gold: "textures/item/raw_gold.png",
+        raw_copper: "textures/item/raw_copper.png",
+        prismarine_shard: "textures/item/prismarine_shard.png",
+        prismarine_crystals: "textures/item/prismarine_crystals.png",
+        magma_cream: "textures/item/magma_cream.png",
+        fermented_spider_eye: "textures/item/fermented_spider_eye.png",
+        turtle_scute: "textures/item/turtle_scute.png",
+        armadillo_scute: "textures/item/armadillo_scute.png",
+        resin_clump: "textures/item/resin_clump.png",
+        resin_brick: "textures/item/resin_brick.png",
+        honeycomb: "textures/item/honeycomb.png",
+        glass_bottle: "textures/item/glass_bottle.png",
+        book: "textures/item/book.png",
+        written_book: "textures/item/written_book.png",
+        firework_rocket: "textures/item/firework_rocket.png",
+        firework_star: "textures/item/firework_star.png",
+        copper_chain: "textures/item/copper_chain.png",
+        iron_chain: "textures/item/iron_chain.png",
+        pointed_dripstone: "textures/item/pointed_dripstone.png",
+        tuff: "textures/block/tuff.png",
+        calcite: "textures/block/calcite.png",
+        amethyst_cluster: "textures/block/amethyst_cluster.png",
+        heart_of_the_sea: "textures/item/heart_of_the_sea.png",
+        echo_shard: "textures/item/echo_shard.png",
+        iron_axe: "textures/item/iron_axe.png",
+        iron_sword: "textures/item/iron_sword.png",
+        copper_axe: "textures/item/copper_axe.png",
+        copper_pickaxe: "textures/item/copper_pickaxe.png",
+        copper_sword: "textures/item/copper_sword.png",
+        copper_helmet: "textures/item/copper_helmet.png",
+        copper_chestplate: "textures/item/copper_chestplate.png",
+        golden_axe: "textures/item/golden_axe.png",
+        golden_helmet: "textures/item/golden_helmet.png",
+        chainmail_boots: "textures/item/chainmail_boots.png",
+        chainmail_leggings: "textures/item/chainmail_leggings.png",
+        iron_horse_armor: "textures/item/iron_horse_armor.png",
+        golden_horse_armor: "textures/item/golden_horse_armor.png",
+        diamond_horse_armor: "textures/item/diamond_horse_armor.png",
+        wolf_armor: "textures/item/wolf_armor.png",
+        bell: "textures/item/bell.png",
+        hopper: "textures/item/hopper.png",
+        knowledge_book: "textures/item/knowledge_book.png",
+        recovery_compass: "textures/item/recovery_compass_00.png",
+        lodestone: "textures/block/lodestone_top.png",
+        respawn_anchor: "textures/block/respawn_anchor_top_off.png",
+        crying_obsidian: "textures/block/crying_obsidian.png",
+        diamond_sword: "textures/item/diamond_sword.png",
+        broken_elytra: "textures/item/elytra_broken.png",
+        end_portal_frame: "textures/block/end_portal_frame_top.png",
+        sculk_catalyst: "textures/block/sculk_catalyst_top.png",
+        budding_amethyst: "textures/block/budding_amethyst.png",
+        respawn_anchor_x4: "textures/block/respawn_anchor_side2.png",
+        sniffer_egg: "textures/item/sniffer_egg.png",
+        wolf_armor_x4: "textures/item/wolf_armor.png",
+        diamond_horse_armor_x2: "textures/item/diamond_horse_armor.png",
+        sculk_sensor: "textures/block/sculk_sensor_top.png",
+        disc_fragment_5: "textures/item/disc_fragment_5.png",
+        knowledge_book_x4: "textures/item/knowledge_book.png",
+        recovery_compass_x6: "textures/item/recovery_compass_00.png",
+        end_portal_frame_x8: "textures/block/end_portal_frame_top.png",
+        sculk_catalyst_x8: "textures/block/sculk_catalyst_top.png",
+        budding_amethyst_x8: "textures/block/budding_amethyst.png",
+        diamond_horse_armor_x6: "textures/item/diamond_horse_armor.png",
+        wolf_armor_x10: "textures/item/wolf_armor.png",
+        diamond_sword_x16: "textures/item/diamond_sword.png",
+        budding_amethyst_x16: "textures/block/budding_amethyst.png"
     };
     const CASE_TEX = {
         "1x Winter Gift": "textures/item/red_bundle.png",
@@ -1273,19 +1506,27 @@
     let diceWins = 0;
     let diceIsRolling = false;
     // Each face: { face: 1-6, mult: payout, weight: chance weight }
-    // Face 1 = x0 (lose), Face 2 = x2, Face 3 = x3, Face 4 = x4, Face 5 = x10 (rare), Face 6 = x5 (win)
+    // Face 1 = x0 (lose), Face 2 = x2, Face 3 = x3, Face 4 = x4, Face 5 = x5, Face 6 = x10 (rare)
     // Fair-ish odds: ~32% win rate, ~91% return to player
     const DICE_MULTS = [
         { face: 1, mult: 0,  weight: 68 },
         { face: 2, mult: 2,  weight: 19 },
         { face: 3, mult: 3,  weight: 7 },
         { face: 4, mult: 4,  weight: 3 },
-        { face: 5, mult: 10, weight: 1 },
-        { face: 6, mult: 5,  weight: 2 },
+        { face: 5, mult: 5,  weight: 2 },
+        { face: 6, mult: 10, weight: 1 },
     ];
 
     /* Choice state */
     const CHOICE_ENTRY = 500;
+    /* Choice sub-modes: more cards = lower win chance; 6-card mode can hit the jackpot */
+    const CHOICE_MODES = {
+        2: { cards: 2, entry: 500, goodRate: 0.50, jackpotRate: 0,    jackpotMult: 0,  goodLo: 1.22, goodCashHi: 1.77, goodHi: 2.22, caseCostHi: 2.00, dropHi: 2.20, fallbackGood: 1.77 },
+        4: { cards: 4, entry: 500, goodRate: 0.40, jackpotRate: 0,    jackpotMult: 0,  goodLo: 1.47, goodCashHi: 2.29, goodHi: 2.99, caseCostHi: 2.20, dropHi: 2.60, fallbackGood: 2.34 },
+        6: { cards: 6, entry: 500, goodRate: 0.272, jackpotRate: 0.008, jackpotMult: 30, goodLo: 1.30, goodCashHi: 2.11, goodHi: 2.79, caseCostHi: 2.70, dropHi: 3.00, fallbackGood: 2.11 }
+    };
+    let choiceMode = parseInt(localStorage.getItem('mc_winter_v2_choice_mode'), 10) || 2;
+    if (!CHOICE_MODES[choiceMode]) choiceMode = 2;
     let choiceCards = [], choiceActive = false, choicePicked = false, choicePickIdx = -1;
     let choiceWins = 0, choiceLosses = 0, choiceProfit = 0;
 
@@ -1433,23 +1674,27 @@
         if (!pendingCode || pendingCode.granted) return null;
         pendingCode.granted = true;
         const item = pendingCode.item;
-        inventory.unshift(Object.assign({}, item, { uid: 'code_' + Date.now(), isWon: true }));
-        addHistory(true, 'CODE ' + pendingCode.code);
+        const uidPrefix = (pendingCode.kind === 'choice') ? 'choice_' : 'code_';
+        inventory.unshift(Object.assign({}, item, { uid: uidPrefix + Date.now(), isWon: true }));
+        // Choice winnings are logged the moment the card is picked
+        if (pendingCode.kind !== 'choice') addHistory(true, 'CODE ' + pendingCode.code);
         saveState(); render();
         return item;
     }
     const CODE_WIN_INDEX = 28;
     function openCodeReward() {
+        const isChoice = (pendingCode.kind === 'choice');
         codeReturnMode = getCurrentMode();
         if (codeReturnMode === 'code') codeReturnMode = 'cases';
         document.querySelectorAll('.mode-view').forEach(function(v) { v.classList.remove('active'); });
         document.getElementById('view-code').classList.add('active');
         document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
-        document.getElementById('code-reward-icon').innerText = '🎁';
-        document.getElementById('code-reward-title').innerText = pendingCode.code.toUpperCase();
-        document.getElementById('code-reward-value').innerText = '???';
+        if (isChoice) document.getElementById('code-reward-icon').innerHTML = iconHTML(pendingCode.caseObj, 24);
+        else document.getElementById('code-reward-icon').innerText = '🎁';
+        document.getElementById('code-reward-title').innerText = (isChoice ? itemName(pendingCode.caseObj) : pendingCode.code).toUpperCase();
+        document.getElementById('code-reward-value').innerText = isChoice ? ('$' + pendingCode.caseObj.cost) : '???';
         const btn = document.getElementById('code-reveal-btn');
-        btn.disabled = false; btn.innerText = t('codeReveal'); btn.onclick = revealCodeReward;
+        btn.disabled = false; btn.innerText = isChoice ? t('buyOpen') : t('codeReveal'); btn.onclick = revealCodeReward;
         document.getElementById('code-reward-msg').innerText = '';
         buildCodeTrack();
     }
@@ -1487,7 +1732,10 @@
     }
     function cancelPendingCode() {
         if (!pendingCode) return;
-        if (!pendingCode.granted) {
+        if (pendingCode.kind === 'choice') {
+            // Never lose a case you already won - grant it silently if the reel was skipped
+            grantPendingCode();
+        } else if (!pendingCode.granted) {
             // Nothing was claimed - give the code back so it can be redeemed again
             usedCodes = usedCodes.filter(function(c) { return c !== pendingCode.code; });
         }
@@ -1886,53 +2134,74 @@
             document.getElementById('dice-bet-val').innerText = '$' + document.getElementById('dice-bet-input').value;
         }, 3800);
     }
+    function choiceCfg() { return CHOICE_MODES[choiceMode] || CHOICE_MODES[2]; }
     function makeChoiceReward(good) {
+        const cfg = choiceCfg();
         const roll = Math.random();
         if (roll < 0.4) {
             const amt = good
-                ? Math.round(CHOICE_ENTRY * (1.10 + Math.random() * 0.50))  // $550–$800 (profit)
-                : Math.round(CHOICE_ENTRY * (0.08 + Math.random() * 0.32)); // $40–$200 (small)
+                ? Math.round(cfg.entry * (cfg.goodLo + Math.random() * (cfg.goodCashHi - cfg.goodLo)))
+                : Math.round(cfg.entry * (0.08 + Math.random() * 0.32)); // $40–$200 (small loss)
             return { kind: 'cash', value: amt, icon: '💵', name: '+$' + amt };
         }
         if (roll < 0.7) {
-            const lo = good ? CHOICE_ENTRY * 1.10 : CHOICE_ENTRY * 0.08;
-            const hi = good ? CHOICE_ENTRY * 2.00 : CHOICE_ENTRY * 0.60;
+            const lo = good ? cfg.entry * cfg.goodLo : cfg.entry * 0.08;
+            const hi = good ? cfg.entry * cfg.goodHi : cfg.entry * 0.55;
             const pool = ALL_UPGRADE_TARGETS.filter(function(i) { return i.value >= lo && i.value <= hi; });
             if (pool.length) {
                 const it = pool[Math.floor(Math.random() * pool.length)];
                 return { kind: 'item', value: it.value, icon: it.icon, tex: texFor(it), name: itemName(it), item: it };
             }
         }
+        // 30%: a real sealed case. It opens with the very same reel animation
+        // that promo-code cases use. Contents are rolled inside the card's
+        // good/bad band so a green card always pays out a profit.
         const casePool = CASES.filter(function(c) {
             if (c.isFree || c.isOneTime) return false;
-            return good ? (c.cost >= CHOICE_ENTRY && c.cost <= CHOICE_ENTRY * 2.0) : (c.cost <= CHOICE_ENTRY * 0.85);
+            if (!(good ? (c.cost >= cfg.entry && c.cost <= cfg.entry * cfg.caseCostHi)
+                       : (c.cost >= cfg.entry * 0.35 && c.cost <= cfg.entry * 0.65))) return false;
+            return c.pool.some(function(p) { return good ? (p.value >= cfg.entry * cfg.goodLo && p.value <= cfg.entry * cfg.dropHi) : (p.value >= cfg.entry * 0.08 && p.value <= cfg.entry * 0.55); });
         });
         if (casePool.length) {
             const c = casePool[Math.floor(Math.random() * casePool.length)];
             const drops = c.pool.filter(function(p) {
-                return good ? (p.value >= CHOICE_ENTRY * 1.10 && p.value <= CHOICE_ENTRY * 2.80) : (p.value <= CHOICE_ENTRY * 0.55);
+                return good ? (p.value >= cfg.entry * cfg.goodLo && p.value <= cfg.entry * cfg.dropHi) : (p.value >= cfg.entry * 0.08 && p.value <= cfg.entry * 0.55);
             });
-            if (drops.length) {
-                const drop = pickWeightedDrop(drops);
-                return { kind: 'case', value: drop.value, icon: drop.icon, tex: texFor(drop), name: itemName(drop), item: drop, caseName: itemName(c) };
-            }
+            return { kind: 'case', value: c.cost, icon: c.icon, tex: texFor(c), name: itemName(c), caseObj: c, item: pickWeightedDrop(drops), pool: drops, caseName: itemName(c) };
         }
-        const amt = good ? Math.round(CHOICE_ENTRY * 1.6) : Math.round(CHOICE_ENTRY * 0.2);
+        const amt = good ? Math.round(cfg.entry * cfg.fallbackGood) : Math.round(cfg.entry * 0.2);
         return { kind: 'cash', value: amt, icon: '💵', name: '+$' + amt };
+    }
+    function makeJackpotReward() {
+        const cfg = choiceCfg();
+        const amt = Math.round(cfg.entry * cfg.jackpotMult);
+        return { kind: 'cash', value: amt, icon: '💰', name: 'JACKPOT', jackpot: true };
+    }
+    function choiceRoll(forceJackpot) {
+        if (forceJackpot) {
+            return { good: true, jackpot: true, reward: makeJackpotReward() };
+        }
+        const good = Math.random() < choiceCfg().goodRate;
+        return { good: good, jackpot: false, reward: makeChoiceReward(good) };
     }
     function startChoice() {
         if (choiceActive) return;
-        if (balance < CHOICE_ENTRY) {
+        const cfg = choiceCfg();
+        if (balance < cfg.entry) {
             document.getElementById('choice-msg').innerHTML = '<span style="color:#ff4757;">' + t('choiceNoCash') + '</span>';
             return;
         }
-        balance -= CHOICE_ENTRY;
-        // Exactly 2 tiles, each independently good (green) or bad (red) ~50/50,
-        // so 2 red, 2 green and 1+1 are all possible.
+        balance -= cfg.entry;
+        // Every card is rolled independently: green = profit, red = small loss.
+        // More cards = lower chance a card is green. 6-card mode can hide one jackpot card.
+        let jackpotIdx = -1;
+        if (cfg.jackpotRate > 0 && Math.random() < cfg.jackpotRate * cfg.cards) {
+            jackpotIdx = Math.floor(Math.random() * cfg.cards);
+        }
         choiceCards = [];
-        for (let i = 0; i < 2; i++) {
-            const good = Math.random() < 0.5;
-            choiceCards.push({ good: good, reward: makeChoiceReward(good), revealed: false });
+        for (let i = 0; i < cfg.cards; i++) {
+            const roll = choiceRoll(i === jackpotIdx);
+            choiceCards.push({ good: roll.good, jackpot: roll.jackpot, reward: roll.reward, revealed: false });
         }
         choiceActive = true; choicePicked = false; choicePickIdx = -1;
         document.getElementById('choice-msg').innerHTML = '<span style="color:#70a1ff;">' + t('choicePick') + '</span>';
@@ -1940,45 +2209,76 @@
     }
     function pickChoice(idx) {
         if (!choiceActive || choicePicked || !choiceCards[idx]) return;
+        const cfg = choiceCfg();
         choicePicked = true; choicePickIdx = idx; choiceActive = false;
         const card = choiceCards[idx];
         choiceCards.forEach(function(c) { c.revealed = true; });
         const r = card.reward;
+        let gained = r.value;
         if (r.kind === 'cash') {
             balance += r.value;
+        } else if (r.kind === 'case') {
+            // The case itself is the prize - contents are rolled now and shown on the reel
+            gained = r.item.value;
         } else {
             inventory.unshift(Object.assign({}, r.item, { uid: 'choice_' + Date.now(), isWon: true }));
         }
-        const net = r.value - CHOICE_ENTRY;
+        const net = gained - cfg.entry;
         choiceProfit += net;
         if (card.good) choiceWins++; else choiceLosses++;
-        addHistory(card.good, 'CHOICE ' + (net >= 0 ? '+$' : '-$') + Math.abs(Math.round(net)));
+        addHistory(card.good, 'CHOICE ' + (card.jackpot ? 'JACKPOT +$' : (net >= 0 ? '+$' : '-$')) + Math.abs(Math.round(net)));
         const msgEl = document.getElementById('choice-msg');
-        const label = card.good ? t('choiceWon') : t('choiceLost');
-        const col = card.good ? '#2ed573' : '#ff4757';
-        msgEl.innerHTML = '<span style="color:' + col + ';">' + label + ' ' + iconHTML(r, 12) + ' ' + r.name + ' ($' + r.value + ')</span>';
+        const label = card.jackpot ? t('choiceJackpotWon') : (card.good ? t('choiceWon') : t('choiceLost'));
+        const col = card.jackpot ? '#ffd700' : (card.good ? '#2ed573' : '#ff4757');
+        msgEl.innerHTML = '<span style="color:' + col + ';">' + label + ' ' + iconHTML(r, 12) + ' ' + r.name + (r.kind === 'case' ? ' CASE' : '') + ' ($' + r.value + ')</span>';
         saveState(); render();
+        if (r.kind === 'case') {
+            // Open the case with the same reel the promo codes use
+            pendingCode = { kind: 'choice', caseObj: r.caseObj, item: r.item, pool: r.caseObj.pool, granted: false };
+            setTimeout(function() {
+                if (pendingCode && pendingCode.kind === 'choice' && !pendingCode.granted) openCodeReward();
+            }, 700);
+        }
+    }
+    function setChoiceMode(n) {
+        if (choiceActive) return;
+        n = parseInt(n, 10);
+        if (!CHOICE_MODES[n]) n = 2;
+        choiceMode = n;
+        localStorage.setItem('mc_winter_v2_choice_mode', String(n));
+        choiceCards = []; choicePicked = false; choicePickIdx = -1;
+        document.getElementById('choice-msg').innerText = '';
+        render();
     }
     function renderChoice() {
-        document.getElementById('choice-entry-val').innerText = '$' + CHOICE_ENTRY;
+        const cfg = choiceCfg();
+        document.getElementById('choice-entry-val').innerText = '$' + cfg.entry;
+        const modesEl = document.getElementById('choice-modes');
+        modesEl.innerHTML = [2, 4, 6].map(function(n) {
+            return '<button class="choice-mode' + (n === choiceMode ? ' active' : '') + '" onclick="setChoiceMode(' + n + ')"' + (choiceActive ? ' disabled' : '') + '>' + t('choiceMode' + n) + '</button>';
+        }).join('');
+        const oddsEl = document.getElementById('choice-odds');
+        const winPct = Math.round((cfg.goodRate + cfg.jackpotRate) * 100);
+        oddsEl.innerHTML = t('choiceOdds') + ' ' + winPct + '%' + (cfg.jackpotRate > 0 ? ' · <span class="jackpot-hint">' + t('choiceJackpot') + ' $' + Math.round(cfg.entry * cfg.jackpotMult) + '</span>' : '');
         const grid = document.getElementById('choice-grid');
+        grid.className = 'choice-grid n' + (choiceCards.length || cfg.cards);
         if (!choiceCards.length) {
-            grid.innerHTML = '<div class="choice-empty">' + t('choiceIdle') + '</div>';
+            grid.innerHTML = '<div class="choice-empty" style="grid-column: 1/-1;">' + t('choiceIdle') + '</div>';
         } else {
             grid.innerHTML = choiceCards.map(function(c, i) {
                 if (!c.revealed) {
                     return '<div class="choice-card" onclick="pickChoice(' + i + ')"><div class="choice-mark">?</div></div>';
                 }
-                const cls = 'choice-card revealed ' + (c.good ? 'good' : 'bad') + (i === choicePickIdx ? ' picked' : ' muted');
+                const cls = 'choice-card revealed ' + (c.good ? 'good' : 'bad') + (c.jackpot ? ' jackpot' : '') + (i === choicePickIdx ? ' picked' : ' muted');
                 const isCash = c.reward.kind === 'cash';
-                const name = isCash ? ('+$' + c.reward.value) : c.reward.name;
-                const val = isCash ? 'CASH' : ('$' + c.reward.value);
+                const name = c.jackpot ? t('choiceJackpot') : (isCash ? ('+$' + c.reward.value) : c.reward.name);
+                const val = c.jackpot ? ('$' + c.reward.value) : (isCash ? 'CASH' : ('$' + c.reward.value));
                 return '<div class="' + cls + '"><div class="choice-icon">' + iconHTML(c.reward, 26) + '</div><div class="choice-name">' + name + '</div><div class="choice-val">' + val + '</div></div>';
             }).join('');
         }
         const btn = document.getElementById('choice-play-btn');
-        btn.innerText = (t(choiceCards.length && choicePicked ? 'choiceAgain' : 'choicePlay')) + ' ($' + CHOICE_ENTRY + ')';
-        btn.disabled = (choiceActive && !choicePicked) || balance < CHOICE_ENTRY;
+        btn.innerText = (t(choiceCards.length && choicePicked ? 'choiceAgain' : 'choicePlay')) + ' ($' + cfg.entry + ')';
+        btn.disabled = (choiceActive && !choicePicked) || balance < cfg.entry;
         const pv = document.getElementById('choice-profit-val');
         pv.innerText = (choiceProfit >= 0 ? '+$' : '-$') + Math.abs(Math.round(choiceProfit));
         pv.style.color = choiceProfit >= 0 ? '#2ed573' : '#ff4757';
