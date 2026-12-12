@@ -89,6 +89,10 @@
         .btn-main:disabled { background: #131c2f; color: #43597c; border-color: #22304a; box-shadow: inset -2px -2px 0 #0b1220, inset 2px 2px 0 #1a2740, 2px 2px 0 #060a12; cursor: not-allowed; }
         .btn-main.cashout { background: linear-gradient(180deg, #ffa502, #d98800); border-color: #7a4c00; box-shadow: inset -2px -2px 0 #a86a00, inset 2px 2px 0 #ffc44d, 4px 4px 0 #7a4c00; color: #060a12; text-shadow: 1px 1px 0 #ffc44d; }
         .btn-main.cashout:hover:not(:disabled) { box-shadow: inset -2px -2px 0 #a86a00, inset 2px 2px 0 #ffc44d, 5px 5px 0 #7a4c00; }
+        /* Primary action buttons get extra weight (easy thumb targets) */
+        #crash-action-btn { padding: 14px 20px; font-size: 11px; letter-spacing: 0.5px; min-height: 52px; }
+        #choice-play-btn { padding: 12px 18px; font-size: 10px; min-height: 46px; }
+        button, .case-card, .card, .choice-card { touch-action: manipulation; }
         
         .btn-sm { background: #131c2f; color: #a8c4ff; border: 2px solid #2c3d5c; padding: 5px 8px; font-size: 6px; font-weight: bold; font-family: inherit; cursor: pointer; box-shadow: inset -1px -1px 0 #0b1220, inset 1px 1px 0 #22304a, 2px 2px 0 #060a12; transition: all 0.05s; text-shadow: 1px 1px 0 #060a12; }
         .btn-sm:hover { background: #22304a; transform: translate(-1px, -1px); box-shadow: inset -1px -1px 0 #0b1220, inset 1px 1px 0 #22304a, 3px 3px 0 #060a12; }
@@ -238,10 +242,35 @@
         /* Mobile */
         @media (max-width: 650px) { 
             .topbar { flex-direction: column; align-items: stretch; } 
-            .nav-tabs { width: 100%; justify-content: center; }
-            .tab-btn { padding: 6px 6px; font-size: 6px; }
-            .box { width: 100%; max-width: 280px; }
-            .btn-main { font-size: 8px; padding: 8px 16px; }
+            .nav-tabs { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .tab-btn { padding: 10px 7px; font-size: 8px; min-height: 44px; flex: 1 1 auto; }
+            .lang-btn { font-size: 8px; padding: 10px 10px; min-height: 44px; }
+            .wallet-label { font-size: 7px; }
+            .wallet-amount { font-size: 12px; }
+            .box { width: 100%; max-width: 300px; }
+            .btn-main { font-size: 12px; padding: 14px 18px; min-height: 54px; letter-spacing: 0.5px; }
+            #crash-action-btn { font-size: 16px; min-height: 74px; padding: 18px 14px; letter-spacing: 1px; }
+            #choice-play-btn { font-size: 13px; min-height: 64px; padding: 16px 16px; }
+            .btn-sm { font-size: 9px; padding: 9px 11px; min-height: 44px; }
+            .money-input { font-size: 14px; padding: 10px 8px; min-height: 44px; }
+            .quick-row { gap: 6px; }
+            .sub-tab { font-size: 8px; padding: 9px 10px; min-height: 44px; }
+            .sub-tab-group { flex-wrap: wrap; }
+            .choice-mode { font-size: 9px; padding: 10px 12px; min-height: 44px; }
+            .choice-name { font-size: 7px; }
+            .choice-val { font-size: 8px; }
+            .choice-odds { font-size: 8px; }
+            .dev-close { font-size: 10px; padding: 8px 10px; min-height: 44px; }
+            .case-store-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+            .case-card { padding: 12px 6px; }
+            .case-roulette-header { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "back price" "name name"; row-gap: 8px; column-gap: 8px; }
+            .case-roulette-header > *:nth-child(1) { grid-area: back; justify-self: start; }
+            .case-roulette-header > *:nth-child(2) { grid-area: name; text-align: center; font-size: 10px !important; }
+            .case-roulette-header > *:nth-child(3) { grid-area: price; justify-self: end; font-size: 12px !important; }
+            .items { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+            .card { padding: 8px 4px; }
+            .card-name { font-size: 7px; }
+            .sell-tag { font-size: 6px; padding: 4px 3px; }
             .wheel-wrapper { width: 140px; height: 140px; }
             .wheel-center { width: 60px; height: 60px; }
             .choice-grid.n2, .choice-grid.n4 { grid-template-columns: repeat(2, 96px); }
@@ -251,6 +280,14 @@
             .choice-mark { font-size: 36px; }
             .choice-grid.n6 .choice-mark { font-size: 28px; }
         }
+        /* Very narrow phones: keep the big targets, tighten only spacing */
+        @media (max-width: 380px) {
+            .tab-btn { padding: 10px 5px; font-size: 7px; }
+            .btn-sm { padding: 9px 8px; }
+            #crash-action-btn { font-size: 15px; }
+            .choice-grid.n6 { grid-template-columns: repeat(3, 76px); }
+            .choice-grid.n6 .choice-card { width: 76px; height: 104px; }
+        }
     </style>
 </head>
 <body>
@@ -259,7 +296,7 @@
     <div class="panel">
         <div class="panel-inner">
             <div class="topbar">
-                <div class="brand" id="brand-trigger" onclick="handleSecretTap()">⬛ <span id="lbl-brand">MC WINTER CASINO</span> <span class="badge">❄️ v20.4</span></div>
+                <div class="brand" id="brand-trigger" onclick="handleSecretTap()">⬛ <span id="lbl-brand">MC WINTER CASINO</span> <span class="badge">❄️ v20.5</span></div>
                 <div class="nav-tabs">
                     <button class="tab-btn active" id="tab-upgrader" onclick="switchMode('upgrader')">⛏️ <span id="lbl-tab-upg">UPGRADER</span></button>
                     <button class="tab-btn" id="tab-crash" onclick="switchMode('crash')"><span class="live-dot"></span>🎅 <span id="lbl-tab-crash">CRASH</span></button>
@@ -267,7 +304,7 @@
             <button class="tab-btn" id="tab-dice" onclick="switchMode('dice')">🎲 <span id="lbl-tab-dice">DICE</span></button>
                     <button class="tab-btn" id="tab-choice" onclick="switchMode('choice')">🍀 <span id="lbl-tab-choice">CHOICE</span></button>
                 </div>
-                <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:nowrap; flex-shrink:0;">
+                <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
                     <div class="wallet-box">
                         <span class="wallet-label" id="lbl-bal">BAL:</span>
                         <span class="wallet-amount" id="balance-display">$250</span>
@@ -328,7 +365,7 @@
                             <button class="btn-sm" onclick="setAutoStop(5.0)">5.0X</button>
                             <button class="btn-sm" id="btn-auto-off" onclick="setAutoStop(0)">OFF</button>
                         </div>
-                        <button class="btn-main" id="crash-action-btn" style="width:100%; margin-top:10px; padding:8px; font-size:8px;" onclick="handleCrashAction()">STAKE ITEMS NOW</button>
+                        <button class="btn-main" id="crash-action-btn" style="width:100%; margin-top:10px;" onclick="handleCrashAction()">STAKE ITEMS NOW</button>
                     </div>
                     <div class="crash-screen">
                         <div class="crash-bg" id="crash-stars"></div>
@@ -385,7 +422,7 @@
                             <div class="box-label" id="lbl-choice-entry">ENTRY FEE</div>
                             <div class="stat-value" id="choice-entry-val">$500</div>
                             <div class="stat-sub" id="lbl-choice-sub">PAY TO GET YOUR CHOICES</div>
-                            <button class="btn-main" id="choice-play-btn" style="width: 100%; margin-top: 10px; padding: 8px 12px; font-size: 8px;" onclick="startChoice()">PLAY ($500)</button>
+                            <button class="btn-main" id="choice-play-btn" style="width: 100%; margin-top: 10px;" onclick="startChoice()">PLAY ($500)</button>
                         </div>
                         <div class="box" style="flex: 1; min-width: 240px; text-align: center;">
                             <div class="box-label" id="lbl-choice-prompt">PICK A CARD!</div>
@@ -433,7 +470,7 @@
                 <div class="dev-label">ENTER ADMIN PASSWORD:</div>
                 <input type="password" id="dev-pass-input" class="dev-input" placeholder="••••" onkeydown="if(event.key==='Enter') checkDevPass()">
                 <div id="dev-pass-err" style="color:#f44; font-size:6px; min-height:12px; margin-top:4px; text-shadow: 1px 1px 0 #000;"></div>
-                <button class="btn-main" style="width:100%; padding:8px; font-size:8px; margin-top:4px;" onclick="checkDevPass()">UNLOCK</button>
+                <button class="btn-main" style="width:100%; margin-top:4px;" onclick="checkDevPass()">UNLOCK</button>
             </div>
             <div id="dev-tools-view" style="display:none;">
                 <div class="dev-label">ADD CASH ($):</div>
@@ -463,7 +500,7 @@
             <div class="dev-label" id="lbl-code-hint">ENTER A ONE-TIME CODE:</div>
             <input type="text" id="code-input" class="dev-input" placeholder="CODE" maxlength="32" autocomplete="off" onkeydown="if(event.key==='Enter') redeemCode()">
             <div id="code-msg" style="font-size:6px; font-weight:bold; min-height:14px; margin-top:6px; text-shadow:1px 1px 0 #000;"></div>
-            <button class="btn-main" id="btn-redeem" style="width:100%; padding:8px; font-size:8px; margin-top:4px;" onclick="redeemCode()">REDEEM</button>
+            <button class="btn-main" id="btn-redeem" style="width:100%; margin-top:4px;" onclick="redeemCode()">REDEEM</button>
         </div>
     </div>
 
