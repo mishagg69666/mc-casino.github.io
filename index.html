@@ -36,10 +36,10 @@
         .wallet-amount { font-size: 10px; font-weight: bold; color: #2ed573; text-shadow: 1px 1px 0 #04130a; font-variant-numeric: tabular-nums; }
         
         .nav-tabs { display: flex; gap: 2px; background: #0b1220; padding: 2px; border: 1px solid #22304a; box-shadow: inset -1px -1px 0 #060a12, inset 1px 1px 0 #22304a; }
-        .tab-btn { background: transparent; color: #9ab3d5; border: none; padding: 6px 10px; font-size: 7px; font-weight: bold; font-family: inherit; cursor: pointer; position: relative; text-shadow: 1px 1px 0 #060a12; }
+        .tab-btn { background: transparent; color: #9ab3d5; border: none; padding: 6px 6px; font-size: 7px; font-weight: bold; font-family: inherit; cursor: pointer; position: relative; text-shadow: 1px 1px 0 #060a12; }
         .tab-btn::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(112,161,255,0.12); opacity: 0; transition: opacity 0.1s; }
         .tab-btn:hover::before { opacity: 1; }
-        .tab-btn.active { background: linear-gradient(180deg, #70a1ff, #4a7ad5); color: #060a12; border: 2px solid #060a12; box-shadow: inset -1px -1px 0 #2c5aa8, inset 1px 1px 0 #a8c4ff; padding: 4px 8px; }
+        .tab-btn.active { background: linear-gradient(180deg, #70a1ff, #4a7ad5); color: #060a12; border: 2px solid #060a12; box-shadow: inset -1px -1px 0 #2c5aa8, inset 1px 1px 0 #a8c4ff; padding: 4px 4px; }
         .live-dot { display: inline-block; width: 6px; height: 6px; background: #ff4757; border: 1px solid #800; margin-right: 4px; animation: pixelPulse 1s infinite; box-shadow: 0 0 4px #ff4757; }
         @keyframes pixelPulse { 0%, 100% { opacity: 1; background: #ff4757; } 50% { opacity: 0.5; background: #801a20; } }
         
@@ -57,6 +57,12 @@
         /* Mode Views */
         .mode-view { display: none; }
         .mode-view.active { display: block; animation: pixelFade 0.1s; }
+
+        /* DEFENSE skill mode */
+        #defense-frame { display: block; width: 100%; height: calc(100vh - 196px); height: min(calc(100dvh - 196px), 660px); min-height: 430px; background: #0a0e18; border: 2px solid #060a12; box-shadow: inset -2px -2px 0 #0b1220, inset 2px 2px 0 #22304a; }
+        body.defense-mode .history-bar, body.defense-mode .bottom-panel { display: none; }
+        .wallet-amount.flash { animation: walletFlash 0.6s; }
+        @keyframes walletFlash { 0% { color: #7dffb0; text-shadow: 0 0 10px #2ed573; } 100% { color: #2ed573; } }
         @keyframes pixelFade { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
         
         .arena { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-bottom: 8px; }
@@ -243,7 +249,8 @@
         @media (max-width: 650px) { 
             .topbar { flex-direction: column; align-items: stretch; } 
             .nav-tabs { width: 100%; justify-content: center; flex-wrap: wrap; }
-            .tab-btn { padding: 10px 7px; font-size: 8px; min-height: 44px; flex: 1 1 auto; }
+            .topbar .nav-tabs { justify-content: center; }
+            .tab-btn { padding: 10px 7px; font-size: 8px; min-height: 44px; flex: 0 1 auto; }
             .lang-btn { font-size: 8px; padding: 10px 10px; min-height: 44px; }
             .wallet-label { font-size: 7px; }
             .wallet-amount { font-size: 12px; }
@@ -262,6 +269,7 @@
             .choice-odds { font-size: 8px; }
             .dev-close { font-size: 10px; padding: 8px 10px; min-height: 44px; }
             .case-store-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+            #defense-frame { height: calc(100vh - 258px); height: calc(100dvh - 258px); min-height: 390px; }
             .case-card { padding: 12px 6px; }
             .case-roulette-header { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "back price" "name name"; row-gap: 8px; column-gap: 8px; }
             .case-roulette-header > *:nth-child(1) { grid-area: back; justify-self: start; }
@@ -296,13 +304,14 @@
     <div class="panel">
         <div class="panel-inner">
             <div class="topbar">
-                <div class="brand" id="brand-trigger" onclick="handleSecretTap()">⬛ <span id="lbl-brand">MC WINTER CASINO</span> <span class="badge">❄️ v20.5</span></div>
+                <div class="brand" id="brand-trigger" onclick="handleSecretTap()">⬛ <span id="lbl-brand">MC WINTER CASINO</span> <span class="badge">❄️ v20.9</span></div>
                 <div class="nav-tabs">
                     <button class="tab-btn active" id="tab-upgrader" onclick="switchMode('upgrader')">⛏️ <span id="lbl-tab-upg">UPGRADER</span></button>
                     <button class="tab-btn" id="tab-crash" onclick="switchMode('crash')"><span class="live-dot"></span>🎅 <span id="lbl-tab-crash">CRASH</span></button>
                     <button class="tab-btn" id="tab-cases" onclick="switchMode('cases')">🎁 <span id="lbl-tab-cases">CASES</span></button>
             <button class="tab-btn" id="tab-dice" onclick="switchMode('dice')">🎲 <span id="lbl-tab-dice">DICE</span></button>
                     <button class="tab-btn" id="tab-choice" onclick="switchMode('choice')">🍀 <span id="lbl-tab-choice">CHOICE</span></button>
+                    <button class="tab-btn" id="tab-defense" onclick="switchMode('defense')">🛡️ <span id="lbl-tab-defense">DEFENSE</span></button>
                 </div>
                 <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
                     <div class="wallet-box">
@@ -440,6 +449,10 @@
                 </div>
             </div>
             
+            <div class="mode-view" id="view-defense">
+                <iframe id="defense-frame" title="Citadel Core Defense" scrolling="no" allow="autoplay"></iframe>
+            </div>
+
             <div id="result-msg"></div>
             
             <div class="bottom-panel">
@@ -574,7 +587,7 @@
             codePlaceholder: "CODE", redeem: "REDEEM",
             codeEmpty: "ENTER A CODE!", codeInvalid: "INVALID CODE!", codeUsed: "CODE ALREADY USED!",
             codeOk: "CODE REDEEMED! GOT ", codeReveal: "REVEAL REWARD", codeClose: "← CLOSE", codeCloseBtn: "CLOSE",
-            tabChoice: "CHOICE", choiceEntry: "ENTRY FEE", choicePlay: "PLAY", choiceAgain: "PLAY AGAIN",
+            tabChoice: "CHOICE", tabDefense: "DEFENSE", choiceEntry: "ENTRY FEE", choicePlay: "PLAY", choiceAgain: "PLAY AGAIN",
             choicePick: "PICK A CARD!", choiceWon: "GOOD PICK! GOT", choiceLost: "BAD PICK! GOT",
             choiceIdle: "PRESS PLAY TO GET YOUR CHOICES", choiceProfit: "SESSION PROFIT", choiceSub: "PAY TO GET YOUR CHOICES",
             choiceWins: "WINS", choiceLosses: "LOSSES", choiceNoCash: "NOT ENOUGH BALANCE FOR $500 ENTRY!",
@@ -610,7 +623,7 @@
             codePlaceholder: "КОД", redeem: "АКТИВИРОВАТЬ",
             codeEmpty: "ВВЕДИ КОД!", codeInvalid: "НЕВЕРНЫЙ КОД!", codeUsed: "КОД УЖЕ ИСПОЛЬЗОВАН!",
             codeOk: "КОД АКТИВИРОВАН! ПОЛУЧЕНО ", codeReveal: "ОТКРЫТЬ НАГРАДУ", codeClose: "← ЗАКРЫТЬ", codeCloseBtn: "ЗАКРЫТЬ",
-            tabChoice: "ВЫБОР", choiceEntry: "ВЗНОС", choicePlay: "ИГРАТЬ", choiceAgain: "ИГРАТЬ СНОВА",
+            tabChoice: "ВЫБОР", tabDefense: "ОБОРОНА", choiceEntry: "ВЗНОС", choicePlay: "ИГРАТЬ", choiceAgain: "ИГРАТЬ СНОВА",
             choicePick: "ВЫБЕРИ КАРТУ!", choiceWon: "УДАЧА! ПОЛУЧЕНО", choiceLost: "НЕУДАЧА! ПОЛУЧЕНО",
             choiceIdle: "НАЖМИ ИГРАТЬ, ЧТОБЫ ПОЛУЧИТЬ ВЫБОР", choiceProfit: "ПРИБЫЛЬ ЗА СЕССИЮ", choiceSub: "ЗАПЛАТИ, ЧТОБЫ ПОЛУЧИТЬ ВЫБОР",
             choiceWins: "ПОБЕД", choiceLosses: "ПОРАЖЕНИЙ", choiceNoCash: "НЕ ХВАТАЕТ БАЛАНСА ДЛЯ ВЗНОСА $500!",
@@ -646,7 +659,7 @@
             codePlaceholder: "KOD", redeem: "AKTYWUJ",
             codeEmpty: "WPROWADŹ KOD!", codeInvalid: "NIEPRAWIDŁOWY KOD!", codeUsed: "KOD JUŻ UŻYTY!",
             codeOk: "KOD AKTYWOWANY! OTRZYMANO ", codeReveal: "ODKRYJ NAGRODĘ", codeClose: "← ZAMKNIJ", codeCloseBtn: "ZAMKNIJ",
-            tabChoice: "WYBÓR", choiceEntry: "OPŁATA WSTĘPU", choicePlay: "GRAJ", choiceAgain: "GRAJ PONOWNIE",
+            tabChoice: "WYBÓR", tabDefense: "OBRONA", choiceEntry: "OPŁATA WSTĘPU", choicePlay: "GRAJ", choiceAgain: "GRAJ PONOWNIE",
             choicePick: "WYBIERZ KARTĘ!", choiceWon: "DOBRY WYBÓR! OTRZYMANO", choiceLost: "ZŁY WYBÓR! OTRZYMANO",
             choiceIdle: "NACIŚNIJ GRAJ, BY OTRZYMAĆ WYBÓR", choiceProfit: "ZYSK SESJI", choiceSub: "ZAPŁAĆ, BY OTRZYMAĆ WYBÓR",
             choiceWins: "WYGRANE", choiceLosses: "PRZEGRANE", choiceNoCash: "ZA MAŁO ŚRODKÓW NA WSTĘP $500!",
@@ -932,7 +945,90 @@
         { id: "diamond_horse_armor_x6", name: "Diamond Horse Armor (6x)", nameRu: "Алмазная броня для лошади (6x)", namePl: "Diamentowa zbroja dla konia (6x)", value: 4500, icon: "🐎", rarity: "legendary" },
         { id: "wolf_armor_x10", name: "Wolf Armor (10x)", nameRu: "Броня для волка (10x)", namePl: "Zbroja dla wilka (10x)", value: 5200, icon: "🐺", rarity: "legendary" },
         { id: "diamond_sword_x16", name: "Diamond Swords (16x)", nameRu: "Алмазные мечи (16x)", namePl: "Diamentowe miecze (16x)", value: 14400, icon: "🗡️", rarity: "mythic" },
-        { id: "budding_amethyst_x16", name: "Budding Amethyst (16x)", nameRu: "Растущий аметист (16x)", namePl: "Krystalizujący ametyst (16x)", value: 11200, icon: "🟣", rarity: "mythic" }
+        { id: "budding_amethyst_x16", name: "Budding Amethyst (16x)", nameRu: "Растущий аметист (16x)", namePl: "Krystalizujący ametyst (16x)", value: 11200, icon: "🟣", rarity: "mythic" },
+        { id: "allay_spawn_egg", name: "Allay Spawn Egg", nameRu: "Яйцо: Тихоня", namePl: "Jajo: Allay", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "armadillo_spawn_egg", name: "Armadillo Spawn Egg", nameRu: "Яйцо: Броненосец", namePl: "Jajo: Pancernik", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "axolotl_spawn_egg", name: "Axolotl Spawn Egg", nameRu: "Яйцо: Аксолотль", namePl: "Jajo: Aksolotl", value: 5000, icon: "🥚", rarity: "epic" },
+        { id: "bat_spawn_egg", name: "Bat Spawn Egg", nameRu: "Яйцо: Летучая мышь", namePl: "Jajo: Nietoperz", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "bee_spawn_egg", name: "Bee Spawn Egg", nameRu: "Яйцо: Пчела", namePl: "Jajo: Pszczoła", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "blaze_spawn_egg", name: "Blaze Spawn Egg", nameRu: "Яйцо: Всполох", namePl: "Jajo: Płomyk", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "bogged_spawn_egg", name: "Bogged Spawn Egg", nameRu: "Яйцо: Болотник", namePl: "Jajo: Bagniak", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "breeze_spawn_egg", name: "Breeze Spawn Egg", nameRu: "Яйцо: Бриз", namePl: "Jajo: Bryza", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "camel_spawn_egg", name: "Camel Spawn Egg", nameRu: "Яйцо: Верблюд", namePl: "Jajo: Wielbłąd", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "cat_spawn_egg", name: "Cat Spawn Egg", nameRu: "Яйцо: Кошка", namePl: "Jajo: Kot", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "cave_spider_spawn_egg", name: "Cave Spider Spawn Egg", nameRu: "Яйцо: Пещерный паук", namePl: "Jajo: Pająk jaskiniowy", value: 6500, icon: "🥚", rarity: "legendary" },
+        { id: "chicken_spawn_egg", name: "Chicken Spawn Egg", nameRu: "Яйцо: Курица", namePl: "Jajo: Kura", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "cod_spawn_egg", name: "Cod Spawn Egg", nameRu: "Яйцо: Треска", namePl: "Jajo: Dorsz", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "copper_golem_spawn_egg", name: "Copper Golem Spawn Egg", nameRu: "Яйцо: Медный голем", namePl: "Jajo: Miedziany golem", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "cow_spawn_egg", name: "Cow Spawn Egg", nameRu: "Яйцо: Корова", namePl: "Jajo: Krowa", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "creaking_spawn_egg", name: "Creaking Spawn Egg", nameRu: "Яйцо: Скрипун", namePl: "Jajo: Skrzyp", value: 12000, icon: "🥚", rarity: "legendary" },
+        { id: "creeper_spawn_egg", name: "Creeper Spawn Egg", nameRu: "Яйцо: Крипер", namePl: "Jajo: Creeper", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "dolphin_spawn_egg", name: "Dolphin Spawn Egg", nameRu: "Яйцо: Дельфин", namePl: "Jajo: Delfin", value: 5000, icon: "🥚", rarity: "epic" },
+        { id: "donkey_spawn_egg", name: "Donkey Spawn Egg", nameRu: "Яйцо: Осёл", namePl: "Jajo: Osioł", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "drowned_spawn_egg", name: "Drowned Spawn Egg", nameRu: "Яйцо: Утопленник", namePl: "Jajo: Utopiec", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "elder_guardian_spawn_egg", name: "Elder Guardian Spawn Egg", nameRu: "Яйцо: Древний страж", namePl: "Jajo: Starszy strażnik", value: 15000, icon: "🥚", rarity: "mythic" },
+        { id: "ender_dragon_spawn_egg", name: "Ender Dragon Spawn Egg", nameRu: "Яйцо: Дракон Края", namePl: "Jajo: Smok Endu", value: 60000, icon: "🥚", rarity: "mythic" },
+        { id: "enderman_spawn_egg", name: "Enderman Spawn Egg", nameRu: "Яйцо: Эндермен", namePl: "Jajo: Enderman", value: 12000, icon: "🥚", rarity: "legendary" },
+        { id: "endermite_spawn_egg", name: "Endermite Spawn Egg", nameRu: "Яйцо: Эндермит", namePl: "Jajo: Endermit", value: 6500, icon: "🥚", rarity: "legendary" },
+        { id: "evoker_spawn_egg", name: "Evoker Spawn Egg", nameRu: "Яйцо: Заклинатель", namePl: "Jajo: Przywoływacz", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "fox_spawn_egg", name: "Fox Spawn Egg", nameRu: "Яйцо: Лиса", namePl: "Jajo: Lis", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "frog_spawn_egg", name: "Frog Spawn Egg", nameRu: "Яйцо: Лягушка", namePl: "Jajo: Żaba", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "ghast_spawn_egg", name: "Ghast Spawn Egg", nameRu: "Яйцо: Гаст", namePl: "Jajo: Ghast", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "glow_squid_spawn_egg", name: "Glow Squid Spawn Egg", nameRu: "Яйцо: Светящийся спрут", namePl: "Jajo: Świecąca kałamarnica", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "goat_spawn_egg", name: "Goat Spawn Egg", nameRu: "Яйцо: Коза", namePl: "Jajo: Koza", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "guardian_spawn_egg", name: "Guardian Spawn Egg", nameRu: "Яйцо: Страж", namePl: "Jajo: Strażnik", value: 12000, icon: "🥚", rarity: "legendary" },
+        { id: "happy_ghast_spawn_egg", name: "Happy Ghast Spawn Egg", nameRu: "Яйцо: Весёлый гаст", namePl: "Jajo: Wesoły ghast", value: 9000, icon: "🥚", rarity: "legendary" },
+        { id: "hoglin_spawn_egg", name: "Hoglin Spawn Egg", nameRu: "Яйцо: Хоглин", namePl: "Jajo: Hoglin", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "horse_spawn_egg", name: "Horse Spawn Egg", nameRu: "Яйцо: Лошадь", namePl: "Jajo: Koń", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "husk_spawn_egg", name: "Husk Spawn Egg", nameRu: "Яйцо: Кадавр", namePl: "Jajo: Wysuszony", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "iron_golem_spawn_egg", name: "Iron Golem Spawn Egg", nameRu: "Яйцо: Железный голем", namePl: "Jajo: Żelazny golem", value: 5000, icon: "🥚", rarity: "epic" },
+        { id: "llama_spawn_egg", name: "Llama Spawn Egg", nameRu: "Яйцо: Лама", namePl: "Jajo: Lama", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "magma_cube_spawn_egg", name: "Magma Cube Spawn Egg", nameRu: "Яйцо: Магмовый куб", namePl: "Jajo: Magmowy sześcian", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "mooshroom_spawn_egg", name: "Mooshroom Spawn Egg", nameRu: "Яйцо: Грибная корова", namePl: "Jajo: Grzybowa krowa", value: 5000, icon: "🥚", rarity: "epic" },
+        { id: "mule_spawn_egg", name: "Mule Spawn Egg", nameRu: "Яйцо: Мул", namePl: "Jajo: Muł", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "ocelot_spawn_egg", name: "Ocelot Spawn Egg", nameRu: "Яйцо: Оцелот", namePl: "Jajo: Ocelot", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "panda_spawn_egg", name: "Panda Spawn Egg", nameRu: "Яйцо: Панда", namePl: "Jajo: Panda", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "parrot_spawn_egg", name: "Parrot Spawn Egg", nameRu: "Яйцо: Попугай", namePl: "Jajo: Papuga", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "phantom_spawn_egg", name: "Phantom Spawn Egg", nameRu: "Яйцо: Фантом", namePl: "Jajo: Fantom", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "pig_spawn_egg", name: "Pig Spawn Egg", nameRu: "Яйцо: Свинья", namePl: "Jajo: Świnia", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "piglin_spawn_egg", name: "Piglin Spawn Egg", nameRu: "Яйцо: Пиглин", namePl: "Jajo: Piglin", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "piglin_brute_spawn_egg", name: "Piglin Brute Spawn Egg", nameRu: "Яйцо: Свирепый пиглин", namePl: "Jajo: Brutalny piglin", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "pillager_spawn_egg", name: "Pillager Spawn Egg", nameRu: "Яйцо: Разбойник", namePl: "Jajo: Rabuś", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "polar_bear_spawn_egg", name: "Polar Bear Spawn Egg", nameRu: "Яйцо: Белый медведь", namePl: "Jajo: Niedźwiedź polarny", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "pufferfish_spawn_egg", name: "Pufferfish Spawn Egg", nameRu: "Яйцо: Иглобрюх", namePl: "Jajo: Rozdymka", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "rabbit_spawn_egg", name: "Rabbit Spawn Egg", nameRu: "Яйцо: Кролик", namePl: "Jajo: Królik", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "ravager_spawn_egg", name: "Ravager Spawn Egg", nameRu: "Яйцо: Опустошитель", namePl: "Jajo: Niszczyciel", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "salmon_spawn_egg", name: "Salmon Spawn Egg", nameRu: "Яйцо: Лосось", namePl: "Jajo: Łosoś", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "sheep_spawn_egg", name: "Sheep Spawn Egg", nameRu: "Яйцо: Овца", namePl: "Jajo: Owca", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "shulker_spawn_egg", name: "Shulker Spawn Egg", nameRu: "Яйцо: Шалкер", namePl: "Jajo: Shulker", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "silverfish_spawn_egg", name: "Silverfish Spawn Egg", nameRu: "Яйцо: Чешуйница", namePl: "Jajo: Rybik", value: 6500, icon: "🥚", rarity: "legendary" },
+        { id: "skeleton_spawn_egg", name: "Skeleton Spawn Egg", nameRu: "Яйцо: Скелет", namePl: "Jajo: Szkielet", value: 6500, icon: "🥚", rarity: "legendary" },
+        { id: "skeleton_horse_spawn_egg", name: "Skeleton Horse Spawn Egg", nameRu: "Яйцо: Скелет-лошадь", namePl: "Jajo: Szkieletowy koń", value: 7000, icon: "🥚", rarity: "legendary" },
+        { id: "slime_spawn_egg", name: "Slime Spawn Egg", nameRu: "Яйцо: Слизень", namePl: "Jajo: Slime", value: 6500, icon: "🥚", rarity: "legendary" },
+        { id: "sniffer_spawn_egg", name: "Sniffer Spawn Egg", nameRu: "Яйцо: Нюхач", namePl: "Jajo: Węszyciel", value: 5000, icon: "🥚", rarity: "epic" },
+        { id: "snow_golem_spawn_egg", name: "Snow Golem Spawn Egg", nameRu: "Яйцо: Снежный голем", namePl: "Jajo: Bałwan", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "spider_spawn_egg", name: "Spider Spawn Egg", nameRu: "Яйцо: Паук", namePl: "Jajo: Pająk", value: 6500, icon: "🥚", rarity: "legendary" },
+        { id: "squid_spawn_egg", name: "Squid Spawn Egg", nameRu: "Яйцо: Спрут", namePl: "Jajo: Kałamarnica", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "stray_spawn_egg", name: "Stray Spawn Egg", nameRu: "Яйцо: Зимогор", namePl: "Jajo: Tułacz", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "strider_spawn_egg", name: "Strider Spawn Egg", nameRu: "Яйцо: Страйдер", namePl: "Jajo: Wędrowiec", value: 5000, icon: "🥚", rarity: "epic" },
+        { id: "tadpole_spawn_egg", name: "Tadpole Spawn Egg", nameRu: "Яйцо: Головастик", namePl: "Jajo: Kijanka", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "trader_llama_spawn_egg", name: "Trader Llama Spawn Egg", nameRu: "Яйцо: Лама торговца", namePl: "Jajo: Lama handlarza", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "tropical_fish_spawn_egg", name: "Tropical Fish Spawn Egg", nameRu: "Яйцо: Тропическая рыба", namePl: "Jajo: Ryba tropikalna", value: 3000, icon: "🥚", rarity: "epic" },
+        { id: "turtle_spawn_egg", name: "Turtle Spawn Egg", nameRu: "Яйцо: Черепаха", namePl: "Jajo: Żółw", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "vex_spawn_egg", name: "Vex Spawn Egg", nameRu: "Яйцо: Досаждатель", namePl: "Jajo: Dokuczliwy", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "villager_spawn_egg", name: "Villager Spawn Egg", nameRu: "Яйцо: Житель", namePl: "Jajo: Osadnik", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "vindicator_spawn_egg", name: "Vindicator Spawn Egg", nameRu: "Яйцо: Поборник", namePl: "Jajo: Mściciel", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "wandering_trader_spawn_egg", name: "Wandering Trader Spawn Egg", nameRu: "Яйцо: Странствующий торговец", namePl: "Jajo: Wędrowny handlarz", value: 4000, icon: "🥚", rarity: "epic" },
+        { id: "warden_spawn_egg", name: "Warden Spawn Egg", nameRu: "Яйцо: Хранитель", namePl: "Jajo: Warden", value: 25000, icon: "🥚", rarity: "mythic" },
+        { id: "witch_spawn_egg", name: "Witch Spawn Egg", nameRu: "Яйцо: Ведьма", namePl: "Jajo: Wiedźma", value: 8000, icon: "🥚", rarity: "legendary" },
+        { id: "wither_spawn_egg", name: "Wither Spawn Egg", nameRu: "Яйцо: Визер", namePl: "Jajo: Wither", value: 40000, icon: "🥚", rarity: "mythic" },
+        { id: "wither_skeleton_spawn_egg", name: "Wither Skeleton Spawn Egg", nameRu: "Яйцо: Скелет-визер", namePl: "Jajo: Wither szkielet", value: 12000, icon: "🥚", rarity: "legendary" },
+        { id: "wolf_spawn_egg", name: "Wolf Spawn Egg", nameRu: "Яйцо: Волк", namePl: "Jajo: Wilk", value: 3500, icon: "🥚", rarity: "epic" },
+        { id: "zoglin_spawn_egg", name: "Zoglin Spawn Egg", nameRu: "Яйцо: Зоглин", namePl: "Jajo: Zoglin", value: 10000, icon: "🥚", rarity: "legendary" },
+        { id: "zombie_spawn_egg", name: "Zombie Spawn Egg", nameRu: "Яйцо: Зомби", namePl: "Jajo: Zombie", value: 6500, icon: "🥚", rarity: "legendary" },
+        { id: "zombie_horse_spawn_egg", name: "Zombie Horse Spawn Egg", nameRu: "Яйцо: Зомби-лошадь", namePl: "Jajo: Zombie koń", value: 7000, icon: "🥚", rarity: "legendary" },
+        { id: "zombie_villager_spawn_egg", name: "Zombie Villager Spawn Egg", nameRu: "Яйцо: Зомби-житель", namePl: "Jajo: Zombie osadnik", value: 7000, icon: "🥚", rarity: "legendary" },
+        { id: "zombified_piglin_spawn_egg", name: "Zombified Piglin Spawn Egg", nameRu: "Яйцо: Зомбифицированный пиглин", namePl: "Jajo: Zombifikowany piglin", value: 10000, icon: "🥚", rarity: "legendary" }
     ];
     const SAMPLE_JUNK = [
         { id: "dirt_block", name: "Dirt Block (64x)", nameRu: "Земля (64x)", value: 5, icon: "🟫", rarity: "common" },
@@ -1156,6 +1252,13 @@
         { name: "Bedrock Anomaly", nameRu: "Аномалия Бедрока", icon: "🪨", rarity: "mythic", cost: 5200, pool: buildWeightedCasePool(5200) },
         { name: "Admin Command Box", nameRu: "Админ Кейс", icon: "🟧", rarity: "mythic", cost: 7500, pool: buildWeightedCasePool(7500) }
     ];
+    // Boss-case ladder: every 3 bosses the reward moves to the next cheapest paid case.
+    const BOSS_CASE_TIERS = CASES.filter(function(c) { return !c.isFree && !c.isOneTime; }).sort(function(a, b) { return a.cost - b.cost; });
+    function bossCaseFor(bossNo) {
+        if (!BOSS_CASE_TIERS.length) return null;
+        const i = Math.max(0, Math.min(BOSS_CASE_TIERS.length - 1, Math.floor((bossNo - 1) / 3)));
+        return BOSS_CASE_TIERS[i];
+    }
     const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
     /* One-time promo codes: key = code (lowercase), value = reward
        Reward types: { cash: n } | { item: <item> } | { caseName: "<case name>" } | { randomCase: [minCost, maxCost] } */
@@ -1475,7 +1578,90 @@
         diamond_horse_armor_x6: "textures/item/diamond_horse_armor.png",
         wolf_armor_x10: "textures/item/wolf_armor.png",
         diamond_sword_x16: "textures/item/diamond_sword.png",
-        budding_amethyst_x16: "textures/block/budding_amethyst.png"
+        budding_amethyst_x16: "textures/block/budding_amethyst.png",
+        allay_spawn_egg: "textures/item/allay_spawn_egg.png",
+        armadillo_spawn_egg: "textures/item/armadillo_spawn_egg.png",
+        axolotl_spawn_egg: "textures/item/axolotl_spawn_egg.png",
+        bat_spawn_egg: "textures/item/bat_spawn_egg.png",
+        bee_spawn_egg: "textures/item/bee_spawn_egg.png",
+        blaze_spawn_egg: "textures/item/blaze_spawn_egg.png",
+        bogged_spawn_egg: "textures/item/bogged_spawn_egg.png",
+        breeze_spawn_egg: "textures/item/breeze_spawn_egg.png",
+        camel_spawn_egg: "textures/item/camel_spawn_egg.png",
+        cat_spawn_egg: "textures/item/cat_spawn_egg.png",
+        cave_spider_spawn_egg: "textures/item/cave_spider_spawn_egg.png",
+        chicken_spawn_egg: "textures/item/chicken_spawn_egg.png",
+        cod_spawn_egg: "textures/item/cod_spawn_egg.png",
+        copper_golem_spawn_egg: "textures/item/copper_golem_spawn_egg.png",
+        cow_spawn_egg: "textures/item/cow_spawn_egg.png",
+        creaking_spawn_egg: "textures/item/creaking_spawn_egg.png",
+        creeper_spawn_egg: "textures/item/creeper_spawn_egg.png",
+        dolphin_spawn_egg: "textures/item/dolphin_spawn_egg.png",
+        donkey_spawn_egg: "textures/item/donkey_spawn_egg.png",
+        drowned_spawn_egg: "textures/item/drowned_spawn_egg.png",
+        elder_guardian_spawn_egg: "textures/item/elder_guardian_spawn_egg.png",
+        ender_dragon_spawn_egg: "textures/item/ender_dragon_spawn_egg.png",
+        enderman_spawn_egg: "textures/item/enderman_spawn_egg.png",
+        endermite_spawn_egg: "textures/item/endermite_spawn_egg.png",
+        evoker_spawn_egg: "textures/item/evoker_spawn_egg.png",
+        fox_spawn_egg: "textures/item/fox_spawn_egg.png",
+        frog_spawn_egg: "textures/item/frog_spawn_egg.png",
+        ghast_spawn_egg: "textures/item/ghast_spawn_egg.png",
+        glow_squid_spawn_egg: "textures/item/glow_squid_spawn_egg.png",
+        goat_spawn_egg: "textures/item/goat_spawn_egg.png",
+        guardian_spawn_egg: "textures/item/guardian_spawn_egg.png",
+        happy_ghast_spawn_egg: "textures/item/happy_ghast_spawn_egg.png",
+        hoglin_spawn_egg: "textures/item/hoglin_spawn_egg.png",
+        horse_spawn_egg: "textures/item/horse_spawn_egg.png",
+        husk_spawn_egg: "textures/item/husk_spawn_egg.png",
+        iron_golem_spawn_egg: "textures/item/iron_golem_spawn_egg.png",
+        llama_spawn_egg: "textures/item/llama_spawn_egg.png",
+        magma_cube_spawn_egg: "textures/item/magma_cube_spawn_egg.png",
+        mooshroom_spawn_egg: "textures/item/mooshroom_spawn_egg.png",
+        mule_spawn_egg: "textures/item/mule_spawn_egg.png",
+        ocelot_spawn_egg: "textures/item/ocelot_spawn_egg.png",
+        panda_spawn_egg: "textures/item/panda_spawn_egg.png",
+        parrot_spawn_egg: "textures/item/parrot_spawn_egg.png",
+        phantom_spawn_egg: "textures/item/phantom_spawn_egg.png",
+        pig_spawn_egg: "textures/item/pig_spawn_egg.png",
+        piglin_spawn_egg: "textures/item/piglin_spawn_egg.png",
+        piglin_brute_spawn_egg: "textures/item/piglin_brute_spawn_egg.png",
+        pillager_spawn_egg: "textures/item/pillager_spawn_egg.png",
+        polar_bear_spawn_egg: "textures/item/polar_bear_spawn_egg.png",
+        pufferfish_spawn_egg: "textures/item/pufferfish_spawn_egg.png",
+        rabbit_spawn_egg: "textures/item/rabbit_spawn_egg.png",
+        ravager_spawn_egg: "textures/item/ravager_spawn_egg.png",
+        salmon_spawn_egg: "textures/item/salmon_spawn_egg.png",
+        sheep_spawn_egg: "textures/item/sheep_spawn_egg.png",
+        shulker_spawn_egg: "textures/item/shulker_spawn_egg.png",
+        silverfish_spawn_egg: "textures/item/silverfish_spawn_egg.png",
+        skeleton_spawn_egg: "textures/item/skeleton_spawn_egg.png",
+        skeleton_horse_spawn_egg: "textures/item/skeleton_horse_spawn_egg.png",
+        slime_spawn_egg: "textures/item/slime_spawn_egg.png",
+        sniffer_spawn_egg: "textures/item/sniffer_spawn_egg.png",
+        snow_golem_spawn_egg: "textures/item/snow_golem_spawn_egg.png",
+        spider_spawn_egg: "textures/item/spider_spawn_egg.png",
+        squid_spawn_egg: "textures/item/squid_spawn_egg.png",
+        stray_spawn_egg: "textures/item/stray_spawn_egg.png",
+        strider_spawn_egg: "textures/item/strider_spawn_egg.png",
+        tadpole_spawn_egg: "textures/item/tadpole_spawn_egg.png",
+        trader_llama_spawn_egg: "textures/item/trader_llama_spawn_egg.png",
+        tropical_fish_spawn_egg: "textures/item/tropical_fish_spawn_egg.png",
+        turtle_spawn_egg: "textures/item/turtle_spawn_egg.png",
+        vex_spawn_egg: "textures/item/vex_spawn_egg.png",
+        villager_spawn_egg: "textures/item/villager_spawn_egg.png",
+        vindicator_spawn_egg: "textures/item/vindicator_spawn_egg.png",
+        wandering_trader_spawn_egg: "textures/item/wandering_trader_spawn_egg.png",
+        warden_spawn_egg: "textures/item/warden_spawn_egg.png",
+        witch_spawn_egg: "textures/item/witch_spawn_egg.png",
+        wither_spawn_egg: "textures/item/wither_spawn_egg.png",
+        wither_skeleton_spawn_egg: "textures/item/wither_skeleton_spawn_egg.png",
+        wolf_spawn_egg: "textures/item/wolf_spawn_egg.png",
+        zoglin_spawn_egg: "textures/item/zoglin_spawn_egg.png",
+        zombie_spawn_egg: "textures/item/zombie_spawn_egg.png",
+        zombie_horse_spawn_egg: "textures/item/zombie_horse_spawn_egg.png",
+        zombie_villager_spawn_egg: "textures/item/zombie_villager_spawn_egg.png",
+        zombified_piglin_spawn_egg: "textures/item/zombified_piglin_spawn_egg.png"
     };
     const CASE_TEX = {
         "1x Winter Gift": "textures/item/red_bundle.png",
@@ -1638,7 +1824,7 @@
         const pad = function(n) { return n < 10 ? '0' + n : n; };
         return pad(h) + ':' + pad(m) + ':' + pad(s);
     }
-    function toggleLang() { lang = (lang === 'en') ? 'ru' : (lang === 'ru') ? 'pl' : 'en'; localStorage.setItem('mc_winter_v2_lang', lang); applyStaticTranslations(); render(); updateCrashUI(); }
+    function toggleLang() { lang = (lang === 'en') ? 'ru' : (lang === 'ru') ? 'pl' : 'en'; localStorage.setItem('mc_winter_v2_lang', lang); applyStaticTranslations(); render(); updateCrashUI(); sendToDefense({ type: 'def_lang', lang: lang }); }
     function openCodeModal() {
         document.getElementById('code-modal').style.display = 'flex';
         document.getElementById('code-msg').innerText = '';
@@ -1711,27 +1897,31 @@
         if (!pendingCode || pendingCode.granted) return null;
         pendingCode.granted = true;
         const item = pendingCode.item;
-        const uidPrefix = (pendingCode.kind === 'choice') ? 'choice_' : 'code_';
+        const uidPrefix = (pendingCode.kind === 'choice') ? 'choice_' : (pendingCode.kind === 'boss' ? 'boss_' : 'code_');
         inventory.unshift(Object.assign({}, item, { uid: uidPrefix + Date.now(), isWon: true }));
         // Choice winnings are logged the moment the card is picked
-        if (pendingCode.kind !== 'choice') addHistory(true, 'CODE ' + pendingCode.code);
+        if (pendingCode.kind === 'boss') addHistory(true, 'BOSS CASE ' + pendingCode.boss);
+        else if (pendingCode.kind !== 'choice') addHistory(true, 'CODE ' + pendingCode.code);
         saveState(); render();
         return item;
     }
     const CODE_WIN_INDEX = 28;
     function openCodeReward() {
+        // The reel is a full casino view: show the normal layout even when opened from DEFENSE.
+        document.body.classList.remove('defense-mode');
         const isChoice = (pendingCode.kind === 'choice');
+        const isCase = isChoice || pendingCode.kind === 'boss';
         codeReturnMode = getCurrentMode();
         if (codeReturnMode === 'code') codeReturnMode = 'cases';
         document.querySelectorAll('.mode-view').forEach(function(v) { v.classList.remove('active'); });
         document.getElementById('view-code').classList.add('active');
         document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
-        if (isChoice) document.getElementById('code-reward-icon').innerHTML = iconHTML(pendingCode.caseObj, 24);
+        if (isCase) document.getElementById('code-reward-icon').innerHTML = iconHTML(pendingCode.caseObj, 24);
         else document.getElementById('code-reward-icon').innerText = '🎁';
-        document.getElementById('code-reward-title').innerText = (isChoice ? itemName(pendingCode.caseObj) : pendingCode.code).toUpperCase();
-        document.getElementById('code-reward-value').innerText = isChoice ? ('$' + pendingCode.caseObj.cost) : '???';
+        document.getElementById('code-reward-title').innerText = (isCase ? itemName(pendingCode.caseObj) : pendingCode.code).toUpperCase();
+        document.getElementById('code-reward-value').innerText = isCase ? ('$' + pendingCode.caseObj.cost) : '???';
         const btn = document.getElementById('code-reveal-btn');
-        btn.disabled = false; btn.innerText = isChoice ? t('buyOpen') : t('codeReveal'); btn.onclick = revealCodeReward;
+        btn.disabled = false; btn.innerText = isCase ? t('buyOpen') : t('codeReveal'); btn.onclick = revealCodeReward;
         document.getElementById('code-reward-msg').innerText = '';
         buildCodeTrack();
     }
@@ -1769,7 +1959,7 @@
     }
     function cancelPendingCode() {
         if (!pendingCode) return;
-        if (pendingCode.kind === 'choice') {
+        if (pendingCode.kind === 'choice' || pendingCode.kind === 'boss') {
             // Never lose a case you already won - grant it silently if the reel was skipped
             grantPendingCode();
         } else if (!pendingCode.granted) {
@@ -1782,6 +1972,7 @@
     function closeCodeReward() {
         if (codeRolling) return;
         switchMode(codeReturnMode || 'upgrader');
+        setTimeout(processBossCaseQueue, 350);
     }
     function saveState() {
         localStorage.setItem('mc_winter_v2_bal', balance.toFixed(2));
@@ -1791,8 +1982,111 @@
         localStorage.setItem('mc_winter_v2_gift_used', oneTimeWinterClaimed ? '1' : '0');
         localStorage.setItem('mc_winter_v2_codes', JSON.stringify(usedCodes));
     }
+
+    /* ---------- DEFENSE (SKILL MODE) BRIDGE ---------- */
+    function addCasinoCash(amount) {
+        amount = Math.round((Number(amount) || 0) * 100) / 100;
+        if (!(amount > 0)) return;
+        balance = Math.round((balance + amount) * 100) / 100;
+        saveState();
+        render();
+        const wallet = document.getElementById('balance-display');
+        if (wallet) {
+            wallet.classList.remove('flash');
+            void wallet.offsetWidth;
+            wallet.classList.add('flash');
+        }
+    }
+    function ensureDefenseFrame() {
+        const f = document.getElementById('defense-frame');
+        if (f && !f.getAttribute('src')) f.setAttribute('src', 'defense.html');
+    }
+    function sendToDefense(msg) {
+        const f = document.getElementById('defense-frame');
+        if (f && f.contentWindow) { try { f.contentWindow.postMessage(msg, '*'); } catch (e) {} }
+    }
+
+    /* Boss case rewards: every 3rd boss defeat upgrades the case tier. */
+    let bossCaseQueue = [];
+    let bossCaseTimer = null;
+    function enqueueBossCase(caseObj, bossNo) {
+        if (!caseObj || !caseObj.pool || !caseObj.pool.length) return;
+        bossCaseQueue.push({ caseObj: caseObj, bossNo: bossNo });
+        processBossCaseQueue();
+    }
+    function processBossCaseQueue() {
+        if (!bossCaseQueue.length) return;
+        if (pendingCode) return; // a reward reel is already open; it re-triggers this on close
+        if (codeRolling || isSpinning || (choiceActive && !choicePicked)) {
+            if (!bossCaseTimer) {
+                bossCaseTimer = setTimeout(function() { bossCaseTimer = null; processBossCaseQueue(); }, 1200);
+            }
+            return;
+        }
+        const reward = bossCaseQueue.shift();
+        const item = pickWeightedDrop(reward.caseObj.pool);
+        const p = {
+            kind: 'boss', code: 'BOSS', boss: reward.bossNo,
+            caseObj: reward.caseObj, item: item, pool: reward.caseObj.pool, granted: false
+        };
+        pendingCode = p;
+        saveState();
+        sendToDefense({ type: 'def_pause' });
+        setTimeout(function() { if (pendingCode === p && !p.granted) openCodeReward(); }, 450);
+    }
+    function consumePendingBossCases() {
+        try {
+            const raw = localStorage.getItem('mc_winter_v2_def_cases');
+            if (!raw) return;
+            let arr = JSON.parse(raw);
+            localStorage.removeItem('mc_winter_v2_def_cases');
+            if (!Array.isArray(arr)) return;
+            arr.forEach(function(n) {
+                const bossNo = Math.max(1, Math.min(9999, Math.floor(Number(n) || 0)));
+                const c = bossCaseFor(bossNo);
+                if (c) bossCaseQueue.push({ caseObj: c, bossNo: bossNo });
+            });
+            processBossCaseQueue();
+        } catch (e) {}
+    }
+
+    window.addEventListener('message', function(e) {
+        const f = document.getElementById('defense-frame');
+        if (!f || e.source !== f.contentWindow) return;
+        const d = e.data || {};
+        if (d.type === 'def_hello') {
+            sendToDefense({ type: 'def_balance', balance: balance });
+            sendToDefense({ type: 'def_lang', lang: lang });
+            if (document.getElementById('view-defense').classList.contains('active')) sendToDefense({ type: 'def_resume' });
+            else sendToDefense({ type: 'def_pause' });
+        } else if (d.type === 'def_earn') {
+            // Wave payouts grow by x1.5 per defeated boss, so no small cap here.
+            let amt = Math.round((Number(d.amount) || 0) * 100) / 100;
+            if (!isFinite(amt)) amt = 0;
+            amt = Math.max(0, Math.min(1000000000, amt));
+            if (amt > 0) {
+                addCasinoCash(amt);
+                sendToDefense({ type: 'def_balance', balance: balance });
+            }
+        } else if (d.type === 'def_case') {
+            const bossNo = Math.max(1, Math.min(9999, Math.floor(Number(d.boss) || 0)));
+            const caseObj = bossCaseFor(bossNo);
+            if (caseObj) enqueueBossCase(caseObj, bossNo);
+        }
+    });
+    window.addEventListener('storage', function(e) {
+        if (e.key !== 'mc_winter_v2_bal' || e.newValue == null) return;
+        const v = parseFloat(e.newValue);
+        if (isNaN(v) || Math.abs(v - balance) < 0.005) return;
+        balance = v;
+        if (isSpinning || codeRolling) return;
+        render();
+        sendToDefense({ type: 'def_balance', balance: balance });
+    });
+    /* ------------------------------------------------ */
+
     function applyStaticTranslations() {
-        const map = { 'lbl-brand': 'brand', 'lbl-tab-upg': 'tabUpg', 'lbl-tab-crash': 'tabCrash', 'lbl-tab-cases': 'tabCases', 'lbl-tab-dice': 'tabDice', 'lbl-bal': 'bal', 'lbl-total-stake': 'totalStake', 'lbl-win-chance': 'winChance', 'lbl-target-reward': 'targetReward', 'lbl-auto-odds': 'autoOdds', 'btn-max-odds': 'max', 'upgrade-btn': 'spinUpg', 'lbl-crash-stake': 'crashStake', 'lbl-auto-stop': 'autoStop', 'btn-auto-off': 'off', 'btn-back-cases': 'backCases', 'lbl-case-contents': 'caseContents', 'lbl-sub-all': 'subAll', 'lbl-sub-won': 'subWon', 'lbl-sub-tgt': 'subTgt', 'btn-sel-all': 'selAll', 'btn-sell-sel': 'sellSel', 'btn-sell-all': 'sellAll', 'lbl-code-btn': 'codeBtn', 'lbl-code-title': 'codeTitle', 'lbl-code-hint': 'codeHint', 'btn-redeem': 'redeem', 'btn-back-code': 'codeClose', 'code-reveal-btn': 'codeReveal', 'lbl-tab-choice': 'tabChoice', 'lbl-choice-entry': 'choiceEntry', 'lbl-choice-profit': 'choiceProfit', 'lbl-choice-prompt': 'choicePick', 'lbl-choice-sub': 'choiceSub' };
+        const map = { 'lbl-brand': 'brand', 'lbl-tab-upg': 'tabUpg', 'lbl-tab-crash': 'tabCrash', 'lbl-tab-cases': 'tabCases', 'lbl-tab-dice': 'tabDice', 'lbl-bal': 'bal', 'lbl-total-stake': 'totalStake', 'lbl-win-chance': 'winChance', 'lbl-target-reward': 'targetReward', 'lbl-auto-odds': 'autoOdds', 'btn-max-odds': 'max', 'upgrade-btn': 'spinUpg', 'lbl-crash-stake': 'crashStake', 'lbl-auto-stop': 'autoStop', 'btn-auto-off': 'off', 'btn-back-cases': 'backCases', 'lbl-case-contents': 'caseContents', 'lbl-sub-all': 'subAll', 'lbl-sub-won': 'subWon', 'lbl-sub-tgt': 'subTgt', 'btn-sel-all': 'selAll', 'btn-sell-sel': 'sellSel', 'btn-sell-all': 'sellAll', 'lbl-code-btn': 'codeBtn', 'lbl-code-title': 'codeTitle', 'lbl-code-hint': 'codeHint', 'btn-redeem': 'redeem', 'btn-back-code': 'codeClose', 'code-reveal-btn': 'codeReveal', 'lbl-tab-choice': 'tabChoice', 'lbl-tab-defense': 'tabDefense', 'lbl-choice-entry': 'choiceEntry', 'lbl-choice-profit': 'choiceProfit', 'lbl-choice-prompt': 'choicePick', 'lbl-choice-sub': 'choiceSub' };
         Object.keys(map).forEach(function(id) { const el = document.getElementById(id); if (el) el.innerText = t(map[id]); });
         document.getElementById('btn-lang').innerText = '🌐 ' + (lang === 'en' ? 'RU' : lang === 'ru' ? 'PL' : 'EN');
         document.getElementById('crash-autostop-input').placeholder = t('off');
@@ -1805,9 +2099,13 @@
         document.querySelectorAll('.mode-view').forEach(function(v) { v.classList.remove('active'); });
         document.getElementById('tab-' + mode).classList.add('active');
         document.getElementById('view-' + mode).classList.add('active');
+        document.body.classList.toggle('defense-mode', mode === 'defense');
+        if (mode === 'defense') { ensureDefenseFrame(); sendToDefense({ type: 'def_resume' }); }
+        else { sendToDefense({ type: 'def_pause' }); }
         if (mode === 'cases') { caseMenuOpen = false; renderCaseStore(); }
         if (mode === 'dice') { document.getElementById('dice-bet-val').innerText = '$' + document.getElementById('dice-bet-input').value; }
         render();
+        if (bossCaseQueue.length) setTimeout(processBossCaseQueue, 700);
     }
     function setBottomTab(tab) {
         bottomTab = tab;
@@ -2409,6 +2707,7 @@
         render();
     }
     renderCaseStore();
+    setTimeout(consumePendingBossCases, 900);
 </script>
 </body>
 </html>

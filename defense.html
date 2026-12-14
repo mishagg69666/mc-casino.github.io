@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citadel Core Defense | Skill Mode</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        @font-face { font-family: 'Minecraft'; src: url('https://fonts.gstatic.com/s/pressstart2p/v15/e3t4euO8T-267oIAQAu6jDQyK3nVivM.woff2') format('woff2'); font-display: swap; }
+        html, body { margin: 0; height: 100%; }
+        body {
+            font-family: 'Press Start 2P', 'Minecraft', monospace;
+            background: #0a0e18; color: #e8eefc; font-size: 8px; line-height: 1.5;
+            overflow: hidden; user-select: none;
+            background-image:
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 4px),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 4px),
+                radial-gradient(circle at 50% 0%, #1b2740 0%, transparent 55%),
+                linear-gradient(180deg, #101828 0%, #080b14 100%);
+        }
+        .def-app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 6px; padding: 8px; max-width: 980px; margin: 0 auto; }
+
+        .def-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+        .def-title { font-size: 9px; font-weight: bold; color: #70a1ff; text-shadow: 2px 2px 0 #060a12; }
+        .def-bank { color: #2ed573; background: #07130c; border: 1px solid #1f5c3a; padding: 3px 7px; font-size: 7px; font-weight: bold; box-shadow: inset -1px -1px 0 #04130a, inset 1px 1px 0 #124a30; text-shadow: 1px 1px 0 #04130a; }
+        .def-bank span { font-variant-numeric: tabular-nums; }
+
+        .def-hud { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; background: #0b1220; border: 1px solid #22304a; box-shadow: inset -1px -1px 0 #060a12, inset 1px 1px 0 #22304a; padding: 5px 7px; font-size: 7px; font-weight: bold; }
+        .def-hud .hud-item { display: flex; gap: 4px; align-items: center; padding-right: 7px; border-right: 1px solid #1a2740; }
+        .def-hud .hud-item:last-child { border-right: 0; padding-right: 0; }
+        .hud-hp b { color: #ff4757; } .hud-wave b { color: #a8c4ff; } .hud-gold b { color: #ffd166; }
+        .def-hud b { font-variant-numeric: tabular-nums; }
+
+        .def-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+            background: #070c16;
+            border: 2px solid #060a12; box-shadow: inset -2px -2px 0 #0b1220, inset 2px 2px 0 #22304a; }
+        #gameCanvas { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; touch-action: none; cursor: crosshair;
+            background: radial-gradient(circle at 50% 45%, #16233d 0%, #0d1728 60%, #0a1220 100%);
+            box-shadow: 0 0 0 1px #22304a, 0 0 18px rgba(112, 161, 255, 0.12); }
+
+        .def-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 5px; }
+        .def-btn { min-height: 44px; background: #131c2f; color: #a8c4ff; border: 2px solid #2c3d5c; font-family: inherit; font-size: 7px; font-weight: bold; padding: 6px 5px; cursor: pointer; box-shadow: inset -1px -1px 0 #0b1220, inset 1px 1px 0 #22304a; line-height: 1.6; }
+        .def-btn:hover:not(:disabled) { background: #22304a; border-color: #4a6ea3; }
+        .def-btn:disabled { color: #4a5a72; border-color: #1a2740; cursor: not-allowed; }
+        .def-btn.primary { background: linear-gradient(180deg, #70a1ff, #4a7ad5); color: #060a12; border: 2px solid #060a12; box-shadow: inset -1px -1px 0 #2c5aa8, inset 1px 1px 0 #a8c4ff, 2px 2px 0 #04070d; }
+        .def-btn.buff { background: #ffd166; color: #1a1206; border-color: #ffb020; animation: defpulse 0.9s infinite; }
+
+        .def-hint { text-align: center; font-size: 6px; color: #5c769e; }
+        .def-hint b { color: #2ed573; }
+
+        #shop-modal { display: none; position: absolute; inset: 0; padding: 14px 10px; z-index: 8; overflow-y: auto;
+            background: rgba(4, 7, 14, 0.94); flex-direction: column; align-items: center; justify-content: flex-start; }
+        #shop-modal h2 { margin: 0 0 12px; font-size: 9px; color: #70a1ff; text-align: center; text-shadow: 2px 2px 0 #060a12; }
+        #shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 600px; margin-bottom: 12px; }
+        .shop-btn { min-height: 46px; background: #131c2f; color: #a8c4ff; border: 2px solid #2c3d5c; font-family: inherit; font-size: 6px; font-weight: bold; padding: 6px 5px; cursor: pointer; line-height: 1.7; box-shadow: inset -1px -1px 0 #0b1220, inset 1px 1px 0 #22304a; }
+        .shop-btn:hover:not(:disabled) { background: #22304a; border-color: #70a1ff; }
+        .shop-btn:disabled { color: #4a5a72; border-color: #1a2740; cursor: not-allowed; }
+
+        #game-over-screen { display: none; position: absolute; inset: 0; z-index: 10; padding: 16px; text-align: center;
+            background: rgba(3, 6, 12, 0.9); flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        #game-over-screen h2 { margin: 0; font-size: 16px; color: #ff4757; text-shadow: 3px 3px 0 #060a12; }
+        #final-wave-text { margin: 0; font-size: 8px; color: #a8c4ff; }
+
+        #earn-toast { position: absolute; top: 10px; left: 50%; transform: translate(-50%, -8px); z-index: 9; pointer-events: none;
+            background: #07130c; border: 1px solid #1f5c3a; color: #2ed573; font-size: 8px; font-weight: bold; padding: 5px 8px;
+            box-shadow: 2px 2px 0 #04130a; opacity: 0; transition: opacity 0.18s, transform 0.18s; }
+        #earn-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        @keyframes defpulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+
+        @media (max-width: 460px) {
+            .def-title { font-size: 8px; }
+            .def-hud { font-size: 6px; }
+            .def-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #shop-modal { padding: 10px 8px; }
+            #shop-grid { gap: 5px; margin-bottom: 8px; }
+            .shop-btn { font-size: 5.5px; min-height: 42px; padding: 4px 3px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="def-app">
+        <div class="def-top">
+            <div class="def-title">🛡️ <span id="lbl-title">CITADEL CORE DEFENSE</span></div>
+            <div class="def-bank">🏦 <span id="lbl-bank">CASINO</span> <span id="bank-amount">$0</span></div>
+        </div>
+
+        <div class="def-hud">
+            <div class="hud-item hud-hp">❤️ <span id="lbl-hp">HP</span> <b><span id="hp-display">100</span>/<span id="max-hp-display">100</span></b></div>
+            <div class="hud-item hud-wave">💀 <span id="lbl-wave">WAVE</span> <b id="wave-display">1</b></div>
+            <div class="hud-item hud-gold">💰 <span id="lbl-gold">GOLD</span> <b id="gold-display">0</b></div>
+        </div>
+
+        <div class="def-stage" id="def-stage">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            <div id="earn-toast">+$1 → CASINO</div>
+
+            <div id="shop-modal">
+                <h2 id="lbl-shop-title">🏰 CITADEL ARMORY</h2>
+                <div id="shop-grid">
+                    <button id="sh-dmg" class="shop-btn" onclick="buyUpgrade('damage')">💥 +5 DMG</button>
+                    <button id="sh-speed" class="shop-btn" onclick="buyUpgrade('speed')">⚡ +ATTACK SPEED</button>
+                    <button id="sh-health" class="shop-btn" onclick="buyUpgrade('health')">🧱 +25 MAX HP</button>
+                    <button id="sh-eq" class="shop-btn" onclick="buyUpgrade('buy_eq')">🌋 EARTHQUAKE</button>
+                    <button id="sh-os" class="shop-btn" onclick="buyUpgrade('buy_os')">🌀 OVER-SHOOT</button>
+                    <button id="sh-spd" class="shop-btn" onclick="buyUpgrade('buy_spd')">⚡ OVERDRIVE</button>
+                    <button id="sh-bomb" class="shop-btn" onclick="buyUpgrade('buy_bomb')">🚀 MISSILE DROP</button>
+                    <button id="sh-shd" class="shop-btn" onclick="buyUpgrade('buy_shd')">🛡️ KNOCKBACK SHIELD</button>
+                </div>
+                <button class="def-btn primary" id="btn-resume-shop" onclick="toggleShop(false)" style="min-width:190px;">RESUME BATTLE</button>
+            </div>
+
+            <div id="game-over-screen">
+                <h2 id="lbl-fallen">TOWER FALLEN!</h2>
+                <p id="final-wave-text"></p>
+                <button class="def-btn primary" id="btn-again" onclick="resetGame()" style="min-width:190px;">PLAY AGAIN</button>
+            </div>
+        </div>
+
+        <div class="def-actions">
+            <button class="def-btn primary" id="btn-shop" onclick="toggleShop(true)">🛒 SHOP &amp; PAUSE</button>
+            <button id="btn-eq" class="def-btn" onclick="activateEarthquake()" disabled>🌋 LOCKED</button>
+            <button id="btn-os" class="def-btn" onclick="activateOverShoot()" disabled>🌀 LOCKED</button>
+            <button id="btn-spd" class="def-btn" onclick="activateSpeed()" disabled>⚡ LOCKED</button>
+            <button id="btn-bomb" class="def-btn" onclick="toggleBombTargeting()" disabled>🚀 LOCKED</button>
+            <button id="btn-shd" class="def-btn" onclick="activateShield()" disabled>🛡️ LOCKED</button>
+        </div>
+
+        <div class="def-hint" id="lbl-hint">CLEAR A WAVE → <b>$1</b> TO YOUR CASINO BALANCE</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let tower, bats, projectiles, particles, bombExplosions;
+        let gold, wave, waveTimer, baseSpawnRate, isGameOver, isPaused;
+        let shakeFrames, eqVisualRadius, isBombTargetingMode;
+        let shieldActiveTimer, currentBoss, bossSpawnedThisWave, totalBatsSpawnedThisWave, batsKilledThisWave;
+        let waveBreakTimer = 0, bossesDefeated = 0, lastBossCaseName = '';
+
+        let abilities = {
+            eq: { unlocked: false, cooldown: 0, maxCooldown: 600 },
+            os: { unlocked: false, cooldown: 0, maxCooldown: 720 },
+            spd: { unlocked: false, cooldown: 0, maxCooldown: 900, activeTimer: 0 },
+            bomb: { unlocked: false, cooldown: 0, maxCooldown: 600 },
+            shd: { unlocked: false, cooldown: 0, maxCooldown: 780 }
+        };
+
+        let upgradeCosts = { damage: 15, speed: 20, health: 25, buy_eq: 80, buy_os: 100, buy_spd: 120, buy_bomb: 160, buy_shd: 140 };
+        let upgradeLevels = { damage: 1, speed: 1, health: 1 };
+
+        /* ---------- CASINO LINK + LANGUAGE ---------- */
+        const WAVE_COIN_REWARD = 1;
+        const BOSS_REWARD_MULT = 1.5; // each defeated boss multiplies the per-wave payout
+        function waveCoinReward() {
+            const bosses = Math.max(0, Math.min(200, bossesDefeated));
+            const mult = Math.pow(BOSS_REWARD_MULT, bosses);
+            return Math.min(1000000000, Math.ceil(WAVE_COIN_REWARD * mult));
+        }
+        const BOSS_WAVE_BREAK = 150; // frames of cooldown after a boss (2.5s @60fps)
+        const DEF_SAVE_KEY = 'mc_winter_v2_defense';
+        const BOSS_PENDING_KEY = 'mc_winter_v2_def_cases';
+        // Every 3 bosses grant the next case in this list (cheapest first).
+        const BOSS_CASE_NAMES = [
+            "Miner's Satchel", "Honey & Hive Box", "Redstone Crate", "Enchantment Crate",
+            "Ocean Explorer", "Nether Fortress", "Diamond Stash", "Netherite Vault",
+            "Trial Chamber", "End City Chest", "Trident Armory", "Wither Boss Box",
+            "Elytra Hangar", "Beacon Forge", "Heavy Mace Box", "Netherite Hoard",
+            "Ender Dragon Egg", "PvP Crystal God", "Bedrock Anomaly", "Admin Command Box"
+        ];
+        function bossCaseName(bossNo) {
+            const i = Math.max(0, Math.min(BOSS_CASE_NAMES.length - 1, Math.floor((bossNo - 1) / 3)));
+            return BOSS_CASE_NAMES[i];
+        }
+        const IS_EMBEDDED = window.parent && window.parent !== window;
+        let shopOpen = false;
+        let externalPaused = false;
+
+        const LANGS = {
+            en: {
+                title: "CITADEL CORE DEFENSE",
+                bank: "CASINO",
+                hp: "HP", wave: "WAVE", gold: "GOLD",
+                shopTitle: "🏰 CITADEL ARMORY",
+                shopBtn: "🛒 SHOP & PAUSE",
+                resume: "RESUME BATTLE",
+                dmg: "💥 +5 DAMAGE", spd: "⚡ +ATTACK SPEED", hpUp: "🧱 +25 MAX HP",
+                eq: "🌋 EARTHQUAKE", os: "🌀 OVER-SHOOT", spd2: "⚡ OVERDRIVE",
+                bomb: "🚀 MISSILE DROP", shd: "🛡️ KNOCKBACK SHIELD",
+                locked: "LOCKED", cooldown: "COOLDOWN", clickLoc: "CLICK TARGET LOC",
+                fallen: "TOWER FALLEN!", upTo: "DEFENDED UP TO WAVE",
+                again: "PLAY AGAIN", cost: "COST", unlocked: "UNLOCKED",
+                bossCase: "BOSS CASE", nextWave: "NEXT WAVE IN",
+                hint: "CLEAR WAVES → <b>{reward}</b> · BOSS → CASE"
+            },
+            ru: {
+                title: "ОБОРОНА ЦИТАДЕЛИ",
+                bank: "КАЗИНО",
+                hp: "HP", wave: "ВОЛНА", gold: "ЗОЛОТО",
+                shopTitle: "🏰 АРСЕНАЛ ЦИТАДЕЛИ",
+                shopBtn: "🛒 МАГАЗИН И ПАУЗА",
+                resume: "ПРОДОЛЖИТЬ БОЙ",
+                dmg: "💥 +5 УРОНА", spd: "⚡ +СКОРОСТЬ", hpUp: "🧱 +25 ПРОЧНОСТИ",
+                eq: "🌋 ЗЕМЛЕТРЯСЕНИЕ", os: "🌀 ПРОСТРЕЛ", spd2: "⚡ УСКОРЕНИЕ",
+                bomb: "🚀 РАКЕТА", shd: "🛡️ ЩИТ ОТБРОСА",
+                locked: "ЗАКРЫТО", cooldown: "ПЕРЕЗАРЯДКА", clickLoc: "УКАЖИ ЦЕЛЬ",
+                fallen: "БАШНЯ ПАЛА!", upTo: "ПРОДЕРЖАЛСЯ ДО ВОЛНЫ",
+                again: "ИГРАТЬ СНОВА", cost: "ЦЕНА", unlocked: "ОТКРЫТО",
+                bossCase: "КЕЙС БОССА", nextWave: "СЛЕДУЮЩАЯ ВОЛНА ЧЕРЕЗ",
+                hint: "ЗАЧИСТИ ВОЛНЫ → <b>{reward}</b> · БОСС → КЕЙС"
+            },
+            pl: {
+                title: "OBRONA CYTADELI",
+                bank: "KASYNO",
+                hp: "HP", wave: "FALA", gold: "ZŁOTO",
+                shopTitle: "🏰 ZBROJOWNIA CYTADELI",
+                shopBtn: "🛒 SKLEP I PAUZA",
+                resume: "WRÓĆ DO WALKI",
+                dmg: "💥 +5 OBRAŻEŃ", spd: "⚡ +SZYBKOŚĆ", hpUp: "🧱 +25 MAX HP",
+                eq: "🌋 TRZĘSIENIE ZIEMI", os: "🌀 PRZESTRZAŁ", spd2: "⚡ DOŁADOWANIE",
+                bomb: "🚀 RAKIETA", shd: "🛡️ TARCZA ODRZUTU",
+                locked: "ZAMKNIĘTE", cooldown: "ŁADOWANIE", clickLoc: "WSKAŻ CEL",
+                fallen: "WIEŻA UPADŁA!", upTo: "OBRONIONO DO FALI",
+                again: "GRAJ PONOWNIE", cost: "KOSZT", unlocked: "ODBLOKOWANE",
+                bossCase: "SKRZYNKA BOSSA", nextWave: "NASTĘPNA FALA ZA",
+                hint: "OCZYŚĆ FALE → <b>{reward}</b> · BOSS → SKRZYNKA"
+            }
+        };
+        let defLang = 'en';
+        function L(key) { return (LANGS[defLang] && LANGS[defLang][key]) || LANGS.en[key] || key; }
+
+        function setDefLang(l) {
+            defLang = LANGS[l] ? l : 'en';
+            document.documentElement.lang = defLang;
+            applyDefLang();
+            updateHintCountdown();
+            updateShopButtons();
+            updateUI();
+        }
+        function applyDefLang() {
+            const map = {
+                'lbl-title': 'title', 'lbl-bank': 'bank', 'lbl-hp': 'hp', 'lbl-wave': 'wave', 'lbl-gold': 'gold',
+                'lbl-shop-title': 'shopTitle', 'btn-shop': 'shopBtn', 'btn-resume-shop': 'resume',
+                'lbl-fallen': 'fallen', 'btn-again': 'again'
+            };
+            Object.keys(map).forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.innerText = L(map[id]);
+            });
+            updateHintCountdown();
+            const toast = document.getElementById('earn-toast');
+            if (toast) toast.innerText = '+' + fmtMoney(waveCoinReward()) + ' → ' + L('bank');
+            if (isGameOver) {
+                const fw = document.getElementById('final-wave-text');
+                if (fw) fw.innerText = L('upTo') + ' ' + wave + '!';
+            }
+        }
+
+        function fmtMoney(v) {
+            const n = Number(v);
+            if (!isFinite(n)) return '$0';
+            return '$' + (Math.abs(n - Math.round(n)) < 0.005 ? Math.round(n) : n.toFixed(2));
+        }
+        function setBankDisplay(v) {
+            const el = document.getElementById('bank-amount');
+            if (el) el.innerText = fmtMoney(v);
+        }
+
+        function parentPost(msg) {
+            if (!IS_EMBEDDED) return false;
+            try { window.parent.postMessage(msg, '*'); return true; } catch (e) { return false; }
+        }
+
+        function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+        function lsSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
+        function addLocalCoins(n) {
+            let b = parseFloat(lsGet('mc_winter_v2_bal'));
+            if (isNaN(b)) b = 250;
+            b = Math.round((b + n) * 100) / 100;
+            lsSet('mc_winter_v2_bal', b.toFixed(2));
+            setBankDisplay(b);
+            return b;
+        }
+
+        let toastTimer = null;
+        function showToast(msg, ms) {
+            const el = document.getElementById('earn-toast');
+            if (!el) return;
+            el.innerText = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { el.classList.remove('show'); }, ms || 1400);
+        }
+
+        function awardWaveCoins() {
+            if (isGameOver) return;
+            const reward = waveCoinReward();
+            if (IS_EMBEDDED) { parentPost({ type: 'def_earn', amount: reward }); }
+            else { addLocalCoins(reward); }
+            const bossCase = lastBossCaseName;
+            lastBossCaseName = '';
+            showToast('+' + fmtMoney(reward) + ' → ' + L('bank') + (bossCase ? ' · 🎁 ' + bossCase : ''), bossCase ? 3600 : 1400);
+        }
+
+        function onBossDefeated() {
+            bossesDefeated++;
+            lastBossCaseName = bossCaseName(bossesDefeated);
+            saveGame();
+            if (IS_EMBEDDED) {
+                parentPost({ type: 'def_case', boss: bossesDefeated });
+            } else {
+                addPendingBossCase(bossesDefeated);
+            }
+        }
+
+        function addPendingBossCase(bossNo) {
+            try {
+                let arr = [];
+                try { arr = JSON.parse(lsGet(BOSS_PENDING_KEY) || '[]'); } catch (e) { arr = []; }
+                if (!Array.isArray(arr)) arr = [];
+                arr.push(bossNo);
+                lsSet(BOSS_PENDING_KEY, JSON.stringify(arr));
+            } catch (e) {}
+        }
+
+        function syncPause() {
+            isPaused = !!(shopOpen || externalPaused);
+        }
+
+        window.addEventListener('message', function(e) {
+            const d = e.data || {};
+            if (d.type === 'def_balance') { setBankDisplay(d.balance); }
+            else if (d.type === 'def_pause') { externalPaused = true; syncPause(); if (tower) updateUI(); }
+            else if (d.type === 'def_resume') { externalPaused = false; syncPause(); if (tower) updateUI(); }
+            else if (d.type === 'def_lang') { setDefLang(d.lang); }
+        });
+
+        function syncBankFromStorage() {
+            const b = parseFloat(lsGet('mc_winter_v2_bal'));
+            setBankDisplay(isNaN(b) ? 250 : b);
+        }
+
+        /* ---------- RUN PERSISTENCE ---------- */
+        function readSave() {
+            try {
+                const raw = lsGet(DEF_SAVE_KEY);
+                if (!raw) return null;
+                const s = JSON.parse(raw);
+                if (!s || typeof s !== 'object') return null;
+                if (!(Number(s.wave) >= 1)) return null;
+                return s;
+            } catch (e) { return null; }
+        }
+        function saveGame() {
+            try {
+                if (!tower) return;
+                const s = {
+                    v: 1,
+                    wave: Math.max(1, Math.floor(wave) || 1),
+                    gold: Math.max(0, Math.floor(gold) || 0),
+                    bosses: Math.max(0, Math.floor(bossesDefeated) || 0),
+                    hp: Math.max(0, Math.round(tower.hp)),
+                    maxHp: tower.maxHp,
+                    damage: tower.damage,
+                    maxCooldown: tower.maxCooldown,
+                    upgradeCosts: upgradeCosts,
+                    upgradeLevels: upgradeLevels,
+                    abil: {
+                        eq: !!abilities.eq.unlocked, os: !!abilities.os.unlocked,
+                        spd: !!abilities.spd.unlocked, bomb: !!abilities.bomb.unlocked,
+                        shd: !!abilities.shd.unlocked
+                    },
+                    over: !!isGameOver
+                };
+                lsSet(DEF_SAVE_KEY, JSON.stringify(s));
+            } catch (e) {}
+        }
+        function clearSave() {
+            try { localStorage.removeItem(DEF_SAVE_KEY); } catch (e) {}
+        }
+        function applySave(s) {
+            wave = Math.max(1, Math.floor(Number(s.wave) || 1));
+            gold = Math.max(0, Math.floor(Number(s.gold) || 0));
+            bossesDefeated = Math.max(0, Math.floor(Number(s.bosses) || 0));
+            if (Number(s.maxHp) > 0) tower.maxHp = Number(s.maxHp);
+            if (Number(s.damage) > 0) tower.damage = Number(s.damage);
+            if (Number(s.maxCooldown) >= 8) tower.maxCooldown = Number(s.maxCooldown);
+            tower.hp = (s.hp === undefined || s.hp === null) ? tower.maxHp : Math.min(tower.maxHp, Math.max(0, Number(s.hp) || 0));
+            if (tower.hp <= 0 && !s.over) tower.hp = 1;
+            if (s.upgradeCosts && typeof s.upgradeCosts === 'object') {
+                Object.keys(upgradeCosts).forEach(function(k) {
+                    const v = Number(s.upgradeCosts[k]);
+                    if (v > 0) upgradeCosts[k] = v;
+                });
+            }
+            if (s.upgradeLevels && typeof s.upgradeLevels === 'object') {
+                Object.keys(upgradeLevels).forEach(function(k) {
+                    const v = Number(s.upgradeLevels[k]);
+                    if (v > 0) upgradeLevels[k] = v;
+                });
+            }
+            if (s.abil && typeof s.abil === 'object') {
+                Object.keys(abilities).forEach(function(k) {
+                    if (s.abil[k]) abilities[k].unlocked = true;
+                });
+            }
+            isGameOver = !!s.over;
+        }
+        function updateHintCountdown() {
+            const el = document.getElementById('lbl-hint');
+            if (!el) return;
+            if (waveBreakTimer > 0) {
+                el.innerHTML = L('nextWave') + ' ' + Math.ceil(waveBreakTimer / 60) + 's · ' + L('bossCase');
+            } else {
+                el.innerHTML = L('hint').replace('{reward}', fmtMoney(waveCoinReward()));
+            }
+        }
+        /* ------------------------------------------ */
+
+        function init(loadSave) {
+            tower = {
+                x: canvas.width / 2 - 30,
+                y: canvas.height / 2 - 50,
+                width: 60,
+                height: 100,
+                hp: 100,
+                maxHp: 100,
+                damage: 10,
+                fireCooldown: 0,
+                maxCooldown: 30
+            };
+
+            bats = []; projectiles = []; particles = []; bombExplosions = [];
+            gold = 0; wave = 1; waveTimer = 0;
+            baseSpawnRate = 160; isGameOver = false;
+            shopOpen = false; syncPause();
+            shakeFrames = 0; eqVisualRadius = 0; isBombTargetingMode = false;
+            shieldActiveTimer = 0; currentBoss = null; bossSpawnedThisWave = false;
+            totalBatsSpawnedThisWave = 0; batsKilledThisWave = 0;
+            waveBreakTimer = 0; bossesDefeated = 0; lastBossCaseName = '';
+
+            Object.keys(abilities).forEach(key => {
+                abilities[key].unlocked = false;
+                abilities[key].cooldown = 0;
+                if (abilities[key].activeTimer !== undefined) abilities[key].activeTimer = 0;
+            });
+
+            upgradeCosts = { damage: 15, speed: 20, health: 25, buy_eq: 80, buy_os: 100, buy_spd: 120, buy_bomb: 160, buy_shd: 140 };
+            upgradeLevels = { damage: 1, speed: 1, health: 1 };
+
+            const saved = loadSave ? readSave() : null;
+            if (saved) applySave(saved);
+
+            document.getElementById("game-over-screen").style.display = "none";
+            document.getElementById("shop-modal").style.display = "none";
+            if (isGameOver) {
+                const fw = document.getElementById('final-wave-text');
+                if (fw) fw.innerText = L('upTo') + ' ' + wave + '!';
+                document.getElementById("game-over-screen").style.display = "flex";
+            }
+            updateUI();
+            updateHintCountdown();
+        }
+
+        canvas.addEventListener("click", (e) => {
+            if (isGameOver || isPaused) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            const startX = canvas.width / 2;
+            const startY = canvas.height / 2;
+
+            if (isBombTargetingMode) {
+                let angle = Math.atan2(clickY - startY, clickX - startX);
+                projectiles.push({
+                    x: startX, y: startY,
+                    vx: Math.cos(angle) * 8, vy: Math.sin(angle) * 8,
+                    damage: tower.damage * 6, angle: angle,
+                    isBombRocket: true, targetX: clickX, targetY: clickY
+                });
+                abilities.bomb.cooldown = abilities.bomb.maxCooldown;
+                isBombTargetingMode = false;
+                updateUI();
+                return;
+            }
+
+            if (tower.fireCooldown > 0) return;
+
+            let angle = Math.atan2(clickY - startY, clickX - startX);
+            fireProjectile(startX, startY, angle, "#00f5d4", false, tower.damage);
+            
+            let currentCD = abilities.spd.activeTimer > 0 ? Math.floor(tower.maxCooldown / 4) : tower.maxCooldown;
+            tower.fireCooldown = Math.max(2, currentCD);
+        });
+
+        function fireProjectile(startX, startY, angle, color, isHeavy, dmgVal) {
+            projectiles.push({
+                x: startX, y: startY,
+                vx: Math.cos(angle) * 7, vy: Math.sin(angle) * 7,
+                radius: isHeavy ? 7 : 5, damage: dmgVal, color: color
+            });
+        }
+
+        function toggleShop(pauseStatus) {
+            shopOpen = !!pauseStatus;
+            syncPause();
+            document.getElementById("shop-modal").style.display = shopOpen ? "flex" : "none";
+            if (!shopOpen) updateUI();
+        }
+        function buyUpgrade(type) {
+            let cost = upgradeCosts[type];
+            if (gold < cost) return;
+            gold -= cost;
+            
+            if (type === 'damage') {
+                tower.damage += 5;
+                upgradeLevels.damage++;
+                upgradeCosts.damage = Math.floor(cost * 1.5);
+            } else if (type === 'speed') {
+                tower.maxCooldown = Math.max(8, tower.maxCooldown - 4);
+                upgradeLevels.speed++;
+                upgradeCosts.speed = Math.floor(cost * 1.6);
+            } else if (type === 'health') {
+                tower.maxHp += 25;
+                tower.hp += 25;
+                upgradeLevels.health++;
+                upgradeCosts.health = Math.floor(cost * 1.4);
+            } else if (type === 'buy_eq') { abilities.eq.unlocked = true; }
+              else if (type === 'buy_os') { abilities.os.unlocked = true; }
+              else if (type === 'buy_spd') { abilities.spd.unlocked = true; }
+              else if (type === 'buy_bomb') { abilities.bomb.unlocked = true; }
+              else if (type === 'buy_shd') { abilities.shd.unlocked = true; }
+
+            saveGame();
+            updateShopButtons();
+        }
+
+        function updateUI() {
+            document.getElementById("hp-display").innerText = tower.hp;
+            document.getElementById("max-hp-display").innerText = tower.maxHp;
+            document.getElementById("wave-display").innerText = wave;
+            document.getElementById("gold-display").innerText = gold;
+
+            let formatCD = (cd) => `${Math.ceil(cd / 60)}s`;
+
+            let updateBtn = (id, obj, name) => {
+                let btn = document.getElementById(id);
+                if (!obj.unlocked) { btn.innerText = name + " " + L("locked"); btn.disabled = true; }
+                else if (obj.cooldown > 0) { btn.innerText = `⏳ ${L("cooldown")} (${formatCD(obj.cooldown)})`; btn.disabled = true; }
+                else { btn.innerText = name; btn.disabled = isPaused; }
+            };
+
+            updateBtn("btn-eq", abilities.eq, L("eq"));
+            updateBtn("btn-os", abilities.os, L("os"));
+
+            let spdBtn = document.getElementById("btn-spd");
+            spdBtn.classList.remove("active-buff");
+            if (!abilities.spd.unlocked) { spdBtn.innerText = L("spd2") + " " + L("locked"); spdBtn.disabled = true; }
+            else if (abilities.spd.activeTimer > 0) { spdBtn.innerText = `🔥 ${L("spd2")} (${formatCD(abilities.spd.activeTimer)})`; spdBtn.disabled = true; spdBtn.classList.add("active-buff"); }
+            else if (abilities.spd.cooldown > 0) { spdBtn.innerText = `⏳ ${L("cooldown")} (${formatCD(abilities.spd.cooldown)})`; spdBtn.disabled = true; }
+            else { spdBtn.innerText = L("spd2"); spdBtn.disabled = isPaused; }
+
+            let bombBtn = document.getElementById("btn-bomb");
+            bombBtn.classList.remove("active-buff");
+            if (!abilities.bomb.unlocked) { bombBtn.innerText = L("bomb") + " " + L("locked"); bombBtn.disabled = true; }
+            else if (isBombTargetingMode) { bombBtn.innerText = "🎯 " + L("clickLoc"); bombBtn.disabled = isPaused; bombBtn.classList.add("active-buff"); }
+            else if (abilities.bomb.cooldown > 0) { bombBtn.innerText = `⏳ ${L("cooldown")} (${formatCD(abilities.bomb.cooldown)})`; bombBtn.disabled = true; }
+            else { bombBtn.innerText = L("bomb"); bombBtn.disabled = isPaused; }
+
+            let shdBtn = document.getElementById("btn-shd");
+            if (!abilities.shd.unlocked) { shdBtn.innerText = L("shd") + " " + L("locked"); shdBtn.disabled = true; }
+            else if (shieldActiveTimer > 0) { shdBtn.innerText = `🛡️ ${formatCD(shieldActiveTimer)}`; shdBtn.disabled = true; }
+            else if (abilities.shd.cooldown > 0) { shdBtn.innerText = `⏳ ${L("cooldown")} (${formatCD(abilities.shd.cooldown)})`; shdBtn.disabled = true; }
+            else { shdBtn.innerText = L("shd"); shdBtn.disabled = isPaused; }
+            
+            updateShopButtons();
+        }
+
+        function updateShopButtons() {
+            document.getElementById("sh-dmg").innerText = L("dmg") + ` (${L("cost")}: ${upgradeCosts.damage})`;
+            document.getElementById("sh-speed").innerText = L("spd") + ` (${L("cost")}: ${upgradeCosts.speed})`;
+            document.getElementById("sh-health").innerText = L("hpUp") + ` (${L("cost")}: ${upgradeCosts.health})`;
+
+            let setupBtn = (id, str, cost, itemState) => {
+                let el = document.getElementById(id);
+                if (!itemState) { el.innerText = `${str} (${L("cost")}: ${cost})`; el.disabled = (gold < cost); }
+                else { el.innerText = `${str} — ${L("unlocked")}`; el.disabled = true; }
+            };
+
+            setupBtn("sh-eq", L("eq"), upgradeCosts.buy_eq, abilities.eq.unlocked);
+            setupBtn("sh-os", L("os"), upgradeCosts.buy_os, abilities.os.unlocked);
+            setupBtn("sh-spd", L("spd2"), upgradeCosts.buy_spd, abilities.spd.unlocked);
+            setupBtn("sh-bomb", L("bomb"), upgradeCosts.buy_bomb, abilities.bomb.unlocked);
+            setupBtn("sh-shd", L("shd"), upgradeCosts.buy_shd, abilities.shd.unlocked);
+
+            document.getElementById("sh-dmg").disabled = (gold < upgradeCosts.damage);
+            document.getElementById("sh-speed").disabled = (gold < upgradeCosts.speed || tower.maxCooldown <= 8);
+            document.getElementById("sh-health").disabled = (gold < upgradeCosts.health);
+        }
+        function activateEarthquake() {
+            if (!abilities.eq.unlocked || abilities.eq.cooldown > 0 || isPaused || isGameOver) return;
+            abilities.eq.cooldown = abilities.eq.maxCooldown;
+            shakeFrames = 25; eqVisualRadius = 1;
+            let centerTX = canvas.width / 2, centerTY = canvas.height / 2;
+            for (let i = bats.length - 1; i >= 0; i--) {
+                let b = bats[i];
+                if (Math.hypot(b.x - centerTX, b.y - centerTY) <= 250) {
+                    b.hp -= (tower.damage * 2.5);
+                    createParticles(b.x, b.y, "#e94560", 6);
+                    if (b.hp <= 0) { 
+                        gold += b.reward; 
+                        createParticles(b.x, b.y, "#ffd166", 12); 
+                        bats.splice(i, 1); 
+                        batsKilledThisWave++;
+                        if (b.isBoss) { currentBoss = null; onBossDefeated(); checkWaveProgress(); }
+                    }
+                }
+            }
+            checkWaveProgress();
+            saveGame();
+            updateUI();
+        }
+
+        function activateOverShoot() {
+            if (!abilities.os.unlocked || abilities.os.cooldown > 0 || isPaused || isGameOver) return;
+            abilities.os.cooldown = abilities.os.maxCooldown;
+            let cX = canvas.width / 2, cY = canvas.height / 2, count = 18;
+            for (let i = 0; i < count; i++) { fireProjectile(cX, cY, (i / count) * Math.PI * 2, "#ff007f", false, tower.damage); }
+            updateUI();
+        }
+
+        function activateSpeed() {
+            if (!abilities.spd.unlocked || abilities.spd.cooldown > 0 || isPaused || isGameOver) return;
+            abilities.spd.activeTimer = 300;
+            updateUI();
+        }
+
+        function toggleBombTargeting() {
+            if (!abilities.bomb.unlocked || abilities.bomb.cooldown > 0 || isPaused || isGameOver) return;
+            isBombTargetingMode = !isBombTargetingMode;
+            updateUI();
+        }
+
+        function activateShield() {
+            if (!abilities.shd.unlocked || abilities.shd.cooldown > 0 || isPaused || isGameOver) return;
+            shieldActiveTimer = 240;
+            updateUI();
+        }
+
+        function spawnBat(forceBoss = false) {
+            const hpMultiplier = 1 + (wave - 1) * 0.4;
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.max(canvas.width, canvas.height) + 60;
+            
+            let bX = canvas.width / 2 + Math.cos(angle) * radius;
+            let bY = canvas.height / 2 + Math.sin(angle) * radius;
+
+            if (forceBoss || (wave % 10 === 0 && !bossSpawnedThisWave)) {
+                // BOSS SCALING MATH: Multiplies base stats by +50% health and +15% scale per 10 wave milestone
+                let bossTier = wave / 10;
+                let bossHp = 400 * Math.pow(1.5, bossTier - 1);
+                let bossScale = 3.5 * Math.pow(1.15, bossTier - 1);
+
+                let bossBat = {
+                    x: bX, y: bY,
+                    hp: bossHp, maxHp: bossHp,
+                    speed: 0.25, 
+                    reward: 150 + (wave * 5),
+                    wingCycle: Math.random() * 10, isBoss: true, scale: bossScale 
+                };
+                bats.push(bossBat);
+                currentBoss = bossBat;
+                bossSpawnedThisWave = true;
+                totalBatsSpawnedThisWave++;
+            } else {
+                if (wave % 10 === 0) return;
+                
+                bats.push({
+                    x: bX, y: bY,
+                    hp: 15 * hpMultiplier, maxHp: 15 * hpMultiplier,
+                    speed: 0.12 + Math.random() * 0.16, reward: 5 + (wave - 1),
+                    wingCycle: Math.random() * 10, isBoss: false, scale: 1.0
+                });
+                totalBatsSpawnedThisWave++;
+            }
+        }
+
+        function createParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x, y: y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, alpha: 1, color: color
+                });
+            }
+        }
+        function checkWaveProgress() {
+            // FIXED WAVE-ADVANCE FILTER: A wave will only end when all scheduled enemies are cleared
+            let maxNormalSpawns = 8 + (wave * 2);
+            if (wave % 10 === 0) {
+                if (bossSpawnedThisWave && !currentBoss && bats.length === 0) {
+                    advanceWaveNext();
+                }
+            } else {
+                if (totalBatsSpawnedThisWave >= maxNormalSpawns && bats.length === 0) {
+                    advanceWaveNext();
+                }
+            }
+        }
+
+        function advanceWaveNext() {
+            const endedBossWave = (wave % 10 === 0) && bossSpawnedThisWave;
+            awardWaveCoins();
+            wave++;
+            waveTimer = 0;
+            totalBatsSpawnedThisWave = 0;
+            batsKilledThisWave = 0;
+            bossSpawnedThisWave = false;
+            currentBoss = null;
+            // No cooldown between normal waves. Only a boss wave gets a short break.
+            waveBreakTimer = endedBossWave ? BOSS_WAVE_BREAK : 0;
+            updateUI();
+            updateHintCountdown();
+            saveGame();
+        }
+
+        function update() {
+            if (isGameOver || isPaused) return;
+            if (tower.fireCooldown > 0) tower.fireCooldown--;
+
+            if (abilities.spd.activeTimer > 0) {
+                abilities.spd.activeTimer--;
+                if (abilities.spd.activeTimer === 0) { abilities.spd.cooldown = abilities.spd.maxCooldown; updateUI(); }
+            }
+            if (shieldActiveTimer > 0) {
+                shieldActiveTimer--;
+                if (shieldActiveTimer === 0) { abilities.shd.cooldown = abilities.shd.maxCooldown; updateUI(); }
+            }
+
+            Object.keys(abilities).forEach(k => {
+                if (k === 'spd' && abilities.spd.activeTimer > 0) return;
+                if (abilities[k].cooldown > 0) { abilities[k].cooldown--; if (abilities[k].cooldown === 0) updateUI(); }
+            });
+
+            let cX = canvas.width / 2, cY = canvas.height / 2;
+
+            if (waveBreakTimer > 0) {
+                // Boss cooldown: nothing spawns, show the countdown on the hint line.
+                waveBreakTimer--;
+                if (waveBreakTimer === 0) { waveTimer = 0; updateHintCountdown(); saveGame(); }
+                else if (waveBreakTimer % 30 === 0) { updateHintCountdown(); }
+            } else {
+                waveTimer++;
+                let maxNormalSpawns = 8 + (wave * 2);
+
+                if (wave % 10 === 0) {
+                    // Boss spawns immediately when its wave starts.
+                    if (!bossSpawnedThisWave) {
+                        bats = []; projectiles = [];
+                        spawnBat(true);
+                        waveTimer = 1;
+                    }
+                } else {
+                    bossSpawnedThisWave = false;
+                    // First enemy spawns right away; no gap between normal waves.
+                    if (totalBatsSpawnedThisWave < maxNormalSpawns && (waveTimer === 1 || waveTimer % Math.floor(Math.max(45, baseSpawnRate - (wave * 5))) === 0)) {
+                        spawnBat();
+                    }
+                }
+                if (waveTimer % 300 === 0) saveGame();
+            }
+
+            // OVERDRIVE turns the turret into an auto-turret: it locks the nearest enemy and fires on its own.
+            if (abilities.spd.activeTimer > 0 && tower.fireCooldown <= 0 && bats.length > 0) {
+                let target = null, closest = Infinity;
+                for (let i = 0; i < bats.length; i++) {
+                    const b = bats[i];
+                    if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) continue;
+                    const d = Math.hypot(b.x - cX, b.y - cY);
+                    if (d < closest) { closest = d; target = b; }
+                }
+                if (target) {
+                    fireProjectile(cX, cY, Math.atan2(target.y - cY, target.x - cX), "#ff9f1c", false, tower.damage);
+                    tower.fireCooldown = Math.max(3, Math.floor((tower.maxCooldown / 4) * 1.2));
+                }
+            }
+
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                let p = projectiles[i];
+                if (p.isBombRocket) {
+                    p.x += Math.cos(p.angle) * 8; p.y += Math.sin(p.angle) * 8;
+                    if (Math.hypot(p.targetX - p.x, p.targetY - p.y) < 12) {
+                        bombExplosions.push({ x: p.x, y: p.y, radius: 10, maxRadius: 150 });
+                        shakeFrames = 25; projectiles.splice(i, 1); continue;
+                    }
+                } else { p.x += p.vx; p.y += p.vy; }
+                if (p.x < -50 || p.x > canvas.width + 50 || p.y < -50 || p.y > canvas.height + 50) { projectiles.splice(i, 1); }
+            }
+            for (let e = bombExplosions.length - 1; e >= 0; e--) {
+                let exp = bombExplosions[e]; exp.radius += 5;
+                for (let i = bats.length - 1; i >= 0; i--) {
+                    let b = bats[i];
+                    if (Math.hypot(b.x - exp.x, b.y - exp.y) <= exp.radius) {
+                        b.hp -= (tower.damage * 0.4);
+                        if (b.hp <= 0) { 
+                            gold += b.reward; 
+                            createParticles(b.x, b.y, "#ffd166", 10); 
+                            bats.splice(i, 1); 
+                            batsKilledThisWave++;
+                            if (b.isBoss) { currentBoss = null; onBossDefeated(); }
+                            checkWaveProgress();
+                        }
+                    }
+                }
+                if (exp.radius >= exp.maxRadius) bombExplosions.splice(e, 1);
+            }
+
+            let shieldRadius = 90;
+            for (let i = bats.length - 1; i >= 0; i--) {
+                let b = bats[i]; let distToTower = Math.hypot(cX - b.x, cY - b.y); let angle = Math.atan2(cY - b.y, cX - b.x);
+                if (shieldActiveTimer > 0 && distToTower <= shieldRadius + 15) {
+                    b.x -= Math.cos(angle) * 120; b.y -= Math.sin(angle) * 120; b.hp -= (tower.damage * 1.2);
+                    createParticles(b.x, b.y, "#00b4d8", 5);
+                    if (b.hp <= 0) { 
+                        gold += b.reward; 
+                        createParticles(b.x, b.y, "#ffd166", 10); 
+                        bats.splice(i, 1); 
+                        batsKilledThisWave++;
+                        if (b.isBoss) { currentBoss = null; onBossDefeated(); }
+                        checkWaveProgress();
+                    }
+                    continue;
+                }
+                b.x += Math.cos(angle) * b.speed; b.y += Math.sin(angle) * b.speed; b.wingCycle += b.isBoss ? 0.03 : 0.05;
+
+                if (b.x >= tower.x && b.x <= tower.x + tower.width && b.y >= tower.y && b.y <= tower.y + tower.height) {
+                    let finalDmg = b.isBoss ? 25 : Math.min(15, Math.floor(b.hp));
+                    tower.hp -= finalDmg; 
+                    createParticles(b.x, b.y, "#ff3333", 8); 
+                    
+                    if (b.isBoss) {
+                        b.x -= Math.cos(angle) * 140;
+                        b.y -= Math.sin(angle) * 140;
+                    } else {
+                        bats.splice(i, 1);
+                        batsKilledThisWave++;
+                    }
+                    
+                    updateUI();
+                    checkWaveProgress();
+                    saveGame();
+
+                    if (tower.hp <= 0) {
+                        tower.hp = 0; isGameOver = true;
+                        saveGame();
+                        document.getElementById("final-wave-text").innerText = L("upTo") + " " + wave + "!";
+                        document.getElementById("game-over-screen").style.display = "flex";
+                    }
+                    continue;
+                }
+                for (let j = projectiles.length - 1; j >= 0; j--) {
+                    let p = projectiles[j]; if (p.isBombRocket) continue;
+                    if (Math.hypot(b.x - p.x, b.y - p.y) < p.radius + (15 * b.scale)) {
+                        b.hp -= p.damage; projectiles.splice(j, 1); createParticles(b.x, b.y, "#9b5de5", 3);
+                        if (b.hp <= 0) { 
+                            gold += b.reward; 
+                            createParticles(b.x, b.y, "#ffd166", 12); 
+                            bats.splice(i, 1); 
+                            batsKilledThisWave++;
+                            if (b.isBoss) { currentBoss = null; onBossDefeated(); }
+                            checkWaveProgress();
+                            break; 
+                        }
+                    }
+                }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i]; p.x += p.vx; p.y += p.vy; p.alpha -= 0.02; if (p.alpha <= 0) particles.splice(i, 1);
+            }
+            if (eqVisualRadius > 0) { eqVisualRadius += 10; if (eqVisualRadius > 250) eqVisualRadius = 0; }
+            if (waveTimer % 20 === 0) updateUI();
+        }
+        function draw() {
+            ctx.save();
+            if (shakeFrames > 0) { ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8); shakeFrames--; }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#4e54c8"; ctx.fillRect(tower.x, tower.y, tower.width, tower.height);
+            ctx.fillStyle = "#3a3d99"; ctx.fillRect(tower.x, tower.y, 15, 15); ctx.fillRect(tower.x + 22, tower.y, 16, 15); ctx.fillRect(tower.x + 45, tower.y, 15, 15);
+
+            let cX = canvas.width / 2, cY = canvas.height / 2;
+            ctx.beginPath(); ctx.arc(cX, cY, 14, 0, Math.PI * 2); ctx.fillStyle = "#00f5d4"; ctx.fill();
+            if (abilities.spd.activeTimer > 0) {
+                const pulse = 0.45 + 0.35 * Math.sin(abilities.spd.activeTimer / 5);
+                ctx.beginPath(); ctx.arc(cX, cY, 22, 0, Math.PI * 2);
+                ctx.strokeStyle = "rgba(255, 159, 28, " + pulse + ")"; ctx.lineWidth = 3; ctx.stroke();
+                ctx.beginPath(); ctx.arc(cX, cY, 6, 0, Math.PI * 2);
+                ctx.fillStyle = "#ff9f1c"; ctx.fill();
+            }
+            if (shieldActiveTimer > 0) {
+                ctx.beginPath(); ctx.arc(cX, cY, 90, 0, Math.PI * 2);
+                ctx.strokeStyle = "rgba(0, 180, 216, 0.4)"; ctx.lineWidth = 6; ctx.stroke();
+                ctx.fillStyle = "rgba(0, 180, 216, 0.05)"; ctx.fill();
+            }
+            if (eqVisualRadius > 0) {
+                ctx.beginPath(); ctx.arc(cX, cY, eqVisualRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = "rgba(233, 69, 96, " + (1 - eqVisualRadius/250) + ")"; ctx.lineWidth = 4; ctx.stroke();
+            }
+
+            projectiles.forEach(p => { 
+                ctx.beginPath(); 
+                if (p.isBombRocket) {
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+                    ctx.fillStyle = "#ff3333"; ctx.beginPath();
+                    ctx.moveTo(12, 0); ctx.lineTo(-12, -7); ctx.lineTo(-12, 7); ctx.closePath(); ctx.fill();
+                    ctx.restore();
+                } else { ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.fill(); }
+            });
+
+            bombExplosions.forEach(exp => {
+                ctx.beginPath(); ctx.arc(exp.x, exp.y, exp.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 69, 0, ${1 - exp.radius / exp.maxRadius})`; ctx.fill();
+            });
+
+            if (currentBoss) {
+                ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(200, 20, 400, 16);
+                ctx.fillStyle = "#ff3333"; ctx.fillRect(200, 20, 400 * Math.max(0, currentBoss.hp / currentBoss.maxHp), 16);
+                ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.strokeRect(200, 20, 400, 16);
+                ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.fillText("💥 MEGA BAT BOSS", 345, 33);
+            }
+
+            bats.forEach(b => {
+                ctx.save(); ctx.translate(b.x, b.y); if (b.x < cX) ctx.scale(-1, 1);
+                
+                if (b.isBoss) {
+                    let wY = Math.sin(b.wingCycle) * 45;
+                    ctx.fillStyle = "#4a0e4e"; 
+                    ctx.beginPath(); ctx.moveTo(0, 0);
+                    ctx.lineTo(40, wY - 15); ctx.lineTo(25, wY + 15); ctx.lineTo(35, wY + 25);
+                    ctx.lineTo(10, 15); ctx.lineTo(0, 30); ctx.lineTo(-10, 15);
+                    ctx.lineTo(-35, wY + 25); ctx.lineTo(-25, wY + 15); ctx.lineTo(-40, wY - 15);
+                    ctx.closePath(); ctx.fill();
+                    
+                    ctx.fillStyle = "#250028";
+                    ctx.beginPath(); ctx.moveTo(0, -10);
+                    ctx.lineTo(12, -28); ctx.lineTo(5, -12); ctx.lineTo(0, -35); ctx.lineTo(-5, -12); ctx.lineTo(-12, -28);
+                    ctx.closePath(); ctx.fill();
+                    
+                    ctx.strokeStyle = "#ff0055"; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(0, 20);
+                    ctx.quadraticCurveTo(Math.sin(b.wingCycle)*20, 35, 0, 55); ctx.stroke();
+                    
+                    ctx.fillStyle = "#ff0055";
+                    ctx.fillRect(5, -10, 3, 3); ctx.fillRect(-8, -10, 3, 3);
+                    ctx.beginPath(); ctx.arc(0, 5, 4, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.fillStyle = "#70d6ff"; 
+                    let wingY = Math.sin(b.wingCycle) * 12;
+                    ctx.beginPath(); ctx.moveTo(0, 0); 
+                    ctx.lineTo(12, wingY - 5); ctx.lineTo(5, 5); ctx.lineTo(0, 10); ctx.lineTo(-5, 5); ctx.lineTo(-12, wingY - 5); 
+                    ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = "#ff3333"; ctx.fillRect(2, -2, 2, 2); ctx.fillRect(-4, -2, 2, 2);
+                    
+                    ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(-15, -18, 30, 4);
+                    ctx.fillStyle = "#ff3333"; ctx.fillRect(-15, -18, 30 * Math.max(0, b.hp / b.maxHp), 4); 
+                }
+                ctx.restore();
+            });
+
+            particles.forEach(p => { ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 3, 3); ctx.restore(); });
+            ctx.restore();
+        }
+
+        function gameTick() { update(); draw(); requestAnimationFrame(gameTick); }
+        function resetGame() { clearSave(); init(false); saveGame(); }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') saveGame();
+        });
+        window.addEventListener('pagehide', saveGame);
+
+        const qsLang = new URLSearchParams(location.search).get('lang');
+        const storedLang = lsGet('mc_winter_v2_lang');
+        defLang = LANGS[qsLang] ? qsLang : (LANGS[storedLang] ? storedLang : 'en');
+        init(true);
+        applyDefLang();
+        updateShopButtons();
+        updateUI();
+        updateHintCountdown();
+        syncBankFromStorage();
+        gameTick();
+        if (IS_EMBEDDED) parentPost({ type: 'def_hello' });
+    </script>
+</body>
+</html>
